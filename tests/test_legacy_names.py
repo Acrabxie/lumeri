@@ -83,3 +83,43 @@ def test_old_registry_ids_resolve():
 def test_module_lists_only_old_names_it_maps():
     assert legacy_names.LEGACY_IMPORT_NAMES == {OLD_SCRIPT: "lumeri_script"}
     assert legacy_names.LEGACY_URI_SCHEMES == {OLD_ENGINE: "lumeri"}
+
+
+def test_sandbox_child_preserves_patches_for_legacy_dotted_imports(tmp_path):
+    pytest.importorskip("cv2")
+    from lumeri_script import sandbox
+
+    media_file = tmp_path / "clip.mp4"
+    media_file.write_bytes(b"fake")
+    project_state = {
+        "assets": [
+            {
+                "id": "asset_1",
+                "asset_id": "asset_1",
+                "name": "clip.mp4",
+                "media_kind": "video",
+                "source_path": str(media_file),
+                "duration": 2.0,
+            }
+        ],
+        "timeline": {"tracks": [{"id": "V1", "kind": "video", "clips": []}]},
+    }
+
+    for script in (
+        f"from {OLD_SCRIPT}.runtime import timeline_insert\n"
+        f"timeline_insert({{'asset_id': 'asset_1', 'path': {str(media_file)!r}, 'duration': 2.0}})\n",
+        f"import {OLD_SCRIPT}.runtime as rt\n"
+        f"rt.timeline_insert({{'asset_id': 'asset_1', 'path': {str(media_file)!r}, 'duration': 2.0}})\n",
+        f"import {OLD_SCRIPT} as lm\n"
+        f"lm.timeline_insert({{'asset_id': 'asset_1', 'path': {str(media_file)!r}, 'duration': 2.0}})\n",
+    ):
+        result = sandbox.execute_script(
+            script,
+            project_root=tmp_path,
+            output_dir=tmp_path / "out",
+            project_state=project_state,
+            session_id="sess_legacy_dotted",
+        )
+        assert result.ok, result.stderr
+        assert len(result.patches) == 1, f"expected patch for script:\n{script}\nstderr={result.stderr}"
+        assert result.patches[0]["ops"][0]["op"] == "insert_clip"
