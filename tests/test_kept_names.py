@@ -231,13 +231,17 @@ def test_the_shell_sandbox_cannot_plant_its_own_off_switch(user_home, tmp_path):
 
     reloaded = importlib.reload(sandbox_v4)
     profile = reloaded.build_two_tier_profile(tmp_path / "ws", credential_deny=[])
+
+    def literal(path):
+        return f'(literal "{reloaded._escape_profile_path(path.resolve())}")'
+
     for path in (
         user_home / ".lumeri" / "sandbox_state.json",
         user_home / f".{OLD}" / "sandbox_state.json",
     ):
-        assert f'(deny file-write-create (literal "{path.resolve()}"))' in profile
-        assert f'(deny file-write* (literal "{path.resolve()}"))' in profile
+        assert f"(deny file-write-create {literal(path)})" in profile
+        assert f"(deny file-write* {literal(path)})" in profile
     for folder in (user_home / ".lumeri", user_home / f".{OLD}"):
-        assert f'(deny file-write-create (literal "{folder.resolve()}"))' in profile
+        assert f"(deny file-write-create {literal(folder)})" in profile
     # The workspace rule still comes last, so the workspace stays fully writable.
     assert profile.index("sandbox_state.json") < profile.index("write tier 1")
