@@ -156,3 +156,88 @@ def test_the_frontend_treats_either_untitled_title_as_untitled():
     text = (REPO / "static/v3/v3.js").read_text(encoding="utf-8")
     assert f'const UNTITLED_SESSION_TITLES = ["{OLD.capitalize()} Session", "Lumeri Session"];' in text
     assert f'!== "{OLD.capitalize()} Session"' not in text
+
+
+def test_library_files_follow_the_library_into_the_new_home(user_home, monkeypatch):
+    # Records store absolute paths; once the library folder moves to the new
+    # home, those paths must point at the moved files, not the old home.
+    from lumeri import media_library
+
+    monkeypatch.setattr(media_library, "LOCAL_MEDIA_ROOT", home.data_path("media"))
+    assert user_home / f".{OLD}" / "media" == media_library.LOCAL_MEDIA_ROOT
+    source = user_home / "clip.mp4"
+    source.write_bytes(b"not really a video")
+    asset = media_library.import_media("local", source)
+    asset_id = asset["asset_id"]
+
+    (user_home / ".lumeri").mkdir()
+    (user_home / f".{OLD}" / "media").rename(user_home / ".lumeri" / "media")
+    monkeypatch.setattr(media_library, "LOCAL_MEDIA_ROOT", home.data_path("media"))
+    assert user_home / ".lumeri" / "media" == media_library.LOCAL_MEDIA_ROOT
+
+    moved = media_library.get_asset("local", asset_id)
+    original = media_library.resolve_asset_file("local", asset_id, "original")
+    assert original.is_file()
+    assert original.parent == user_home / ".lumeri" / "media" / "originals"
+    for key in ("original_path", "storage_path", "source_path"):
+        assert Path(moved[key]) == original
+    assert Path(media_library.default_clip_for_asset(moved)["serverPath"]) == original
+
+
+def test_setup_saves_go_to_the_engine_config_wherever_it_is_now(user_home, monkeypatch):
+    # A server started before ~/.lumeri/engine-config.json existed must not keep
+    # writing the old file once the new one is there.
+    import json
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    import server
+
+    for name in ("LUMERI_V3_MODEL", "GEMINI_API_KEY", "VERTEX_PROJECT"):
+        monkeypatch.delenv(name, raising=False)
+    old = user_home / f".{OLD}" / "config.json"
+    new = user_home / ".lumeri" / "engine-config.json"
+    old.parent.mkdir()
+    old.write_text('{"lumeri_v3_model": "old"}', encoding="utf-8")
+    # What a module-level path resolved at import would hold.
+    monkeypatch.setattr(server, "_CONFIG_PATH", old, raising=False)
+    new.parent.mkdir()
+    new.write_text('{"lumeri_v3_model": "new", "vertex_project": "p"}', encoding="utf-8")
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server._Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{httpd.server_address[1]}/config",
+            data=json.dumps({"model": "saved"}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            assert json.loads(response.read())["saved"] is True
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert json.loads(new.read_text(encoding="utf-8")) == {"lumeri_v3_model": "saved", "vertex_project": "p"}
+    assert json.loads(old.read_text(encoding="utf-8")) == {"lumeri_v3_model": "old"}
+
+
+def test_the_shell_sandbox_cannot_plant_its_own_off_switch(user_home, tmp_path):
+    # The sandbox may create new files under home, and the sandbox setting in
+    # the new home wins over the old one, so a sandboxed command must not be
+    # able to create it, or the home folder it lives in, in either home.
+    import lumeri.sandbox_v4 as sandbox_v4
+
+    reloaded = importlib.reload(sandbox_v4)
+    profile = reloaded.build_two_tier_profile(tmp_path / "ws", credential_deny=[])
+    for path in (
+        user_home / ".lumeri" / "sandbox_state.json",
+        user_home / f".{OLD}" / "sandbox_state.json",
+    ):
+        assert f'(deny file-write-create (literal "{path.resolve()}"))' in profile
+        assert f'(deny file-write* (literal "{path.resolve()}"))' in profile
+    for folder in (user_home / ".lumeri", user_home / f".{OLD}"):
+        assert f'(deny file-write-create (literal "{folder.resolve()}"))' in profile
+    # The workspace rule still comes last, so the workspace stays fully writable.
+    assert profile.index("sandbox_state.json") < profile.index("write tier 1")

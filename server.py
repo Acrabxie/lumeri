@@ -26,7 +26,12 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from lumeri.home import data_path
 
-_CONFIG_PATH = data_path("engine-config.json")
+
+def _config_path() -> Path:
+    """Where the engine config is now; resolved per use, since it can move to the new home while the server runs."""
+    return data_path("engine-config.json")
+
+
 _BASE_DIR = Path(__file__).resolve().parent
 _STATIC_V3_DIR = _BASE_DIR / "static" / "v3"
 _INPUTS_DIR = _BASE_DIR / "inputs"
@@ -40,9 +45,10 @@ _ALLOWED_ROOTS = {"outputs", "frames", "styled", "demo", "inputs", "uploads", "t
 
 def _load_config_keys() -> None:
     """Load API keys from ~/.gemia/config.json into env vars (if not already set)."""
-    if _CONFIG_PATH.exists():
+    config_path = _config_path()
+    if config_path.exists():
         try:
-            cfg = json.loads(_CONFIG_PATH.read_text())
+            cfg = json.loads(config_path.read_text())
             if key := cfg.get("gemini_api_key"):
                 os.environ.setdefault("GEMINI_API_KEY", key)
             if value := cfg.get("vertex_project"):
@@ -291,9 +297,10 @@ class _Handler(BaseHTTPRequestHandler):
         # ── Config ──
         if path == "/config":
             cfg = {}
-            if _CONFIG_PATH.exists():
+            config_path = _config_path()
+            if config_path.exists():
                 try:
-                    cfg = json.loads(_CONFIG_PATH.read_text())
+                    cfg = json.loads(config_path.read_text())
                 except Exception:
                     pass
             from lumeri import brain_config
@@ -542,16 +549,17 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/config":
             try:
                 payload = _read_json_body(self)
-                _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+                config_path = _config_path()
+                config_path.parent.mkdir(parents=True, exist_ok=True)
                 existing = {}
-                if _CONFIG_PATH.exists():
+                if config_path.exists():
                     try:
-                        existing = json.loads(_CONFIG_PATH.read_text())
+                        existing = json.loads(config_path.read_text())
                     except Exception:
                         pass
                 from lumeri import brain_config
                 existing, changed = brain_config.apply_update(existing, payload)
-                _CONFIG_PATH.write_text(json.dumps(existing, indent=2))
+                config_path.write_text(json.dumps(existing, indent=2))
                 _load_config_keys()
                 _json_response(self, 200, {"saved": True, "has_key": _has_valid_key()})
             except Exception as exc:
@@ -564,9 +572,10 @@ class _Handler(BaseHTTPRequestHandler):
                 payload = _read_json_body(self)
                 provider = payload.get("provider", "")
                 existing = {}
-                if _CONFIG_PATH.exists():
+                config_path = _config_path()
+                if config_path.exists():
                     try:
-                        existing = json.loads(_CONFIG_PATH.read_text())
+                        existing = json.loads(config_path.read_text())
                     except Exception:
                         pass
                 proxy = os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy") or existing.get("proxy")
@@ -582,9 +591,10 @@ class _Handler(BaseHTTPRequestHandler):
             try:
                 payload = _read_json_body(self)
                 existing = {}
-                if _CONFIG_PATH.exists():
+                config_path = _config_path()
+                if config_path.exists():
                     try:
-                        existing = json.loads(_CONFIG_PATH.read_text())
+                        existing = json.loads(config_path.read_text())
                     except Exception:
                         pass
                 from lumeri import brain_config
@@ -625,7 +635,8 @@ class _Handler(BaseHTTPRequestHandler):
                 model_id = str(payload.get("id") or "").strip()
                 if not model_id:
                     raise ValueError("missing model id")
-                cfg = json.loads(_CONFIG_PATH.read_text()) if _CONFIG_PATH.exists() else {}
+                config_path = _config_path()
+                cfg = json.loads(config_path.read_text()) if config_path.exists() else {}
                 add_model_to_catalog(
                     model_id,
                     label=str(payload.get("label") or ""),

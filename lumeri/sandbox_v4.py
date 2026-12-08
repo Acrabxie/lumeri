@@ -46,7 +46,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from lumeri.home import data_path, data_paths
+from lumeri.home import data_path, data_paths, homes
 
 _SANDBOX_EXEC_USABLE: bool | None = None
 
@@ -163,6 +163,17 @@ DEFAULT_CREDENTIAL_DENY: tuple[str, ...] = (
 )
 
 
+# Not secret, so still readable, but never writable from inside the sandbox:
+# the persisted sandbox off-switch, in both homes (the new home's copy wins when
+# it exists, and tier 2 below lets a command create new files under $HOME).
+DEFAULT_WRITE_DENY: tuple[str, ...] = tuple(str(path) for path in data_paths("sandbox_state.json"))
+
+# Folders a sandboxed command must not create (as a folder or as a symlink to a
+# folder it can write): either home, if it is missing, would otherwise let the
+# command place files that the engine reads on its next start.
+DEFAULT_CREATE_DENY: tuple[str, ...] = tuple(str(path) for path in homes())
+
+
 def _resolve(path: str | Path) -> Path:
     return Path(path).expanduser().resolve()
 
@@ -188,6 +199,8 @@ def build_two_tier_profile(
     allow_network: bool = False,
     allow_network_outbound_only: bool = False,
     allow_gpu: bool = False,
+    write_deny: Sequence[str | Path] = DEFAULT_WRITE_DENY,
+    create_deny: Sequence[str | Path] = DEFAULT_CREATE_DENY,
 ) -> str:
     """Build the two-tier SBPL profile string.
 
@@ -197,6 +210,8 @@ def build_two_tier_profile(
     workspace = _resolve(workspace_dir)
     creds = [_resolve(p) for p in credential_deny]
     roots = [_resolve(p) for p in outside_create_roots]
+    no_write = [_resolve(p) for p in write_deny]
+    no_create = [_resolve(p) for p in create_deny]
 
     lines: list[str] = [
         "(version 1)",
@@ -236,10 +251,16 @@ def build_two_tier_profile(
         "; allow, emitted after it => deny wins) AND deny the rest via file-write*.",
         "; (empirically verified 2026-06-07; see RULES.md R3.)",
     ]
-    for c in creds:
+    for c in [*creds, *no_write]:
         rule = _path_rule(c)
         lines.append(f"(deny file-write-create {rule})")
         lines.append(f"(deny file-write* {rule})")
+    # The folder itself only (literal, never subpath), so files already inside
+    # an existing home keep the create-only rule above.
+    lines += [
+        f'(deny file-write-create (literal "{_escape_profile_path(d)}"))'
+        for d in no_create
+    ]
 
     lines += [
         "",
