@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from lumeri.asset_identity import asset_identity_for_record, attach_asset_identity
+from lumeri.home import data_path, data_paths
 from lumeri.media_ingest import probe_still_metadata
 from lumeri.project_model import IMAGE_DURATION
 from lumeri.video.timeline_assets import (
@@ -25,7 +26,7 @@ from lumeri.video.timeline_assets import (
 )
 
 MEDIA_LIBRARY_SCHEMA_VERSION = 1
-LOCAL_MEDIA_ROOT = Path.home() / ".gemia" / "media"
+LOCAL_MEDIA_ROOT = data_path("media")
 
 
 class MediaLibraryError(ValueError):
@@ -232,6 +233,25 @@ def soft_delete_asset(account_id: str, asset_id: str) -> dict[str, Any]:
     return asset
 
 
+def _in_current_library(account_id: str, value: Any) -> str:
+    """Move a path the library stored under either home's media folder to the library's current root.
+
+    Records keep absolute paths, so after the library folder moves to the new
+    home a stored old-home path would point at a file that is no longer there.
+    """
+    text = str(value or "")
+    if not text:
+        return text
+    stored = Path(text)
+    for root in data_paths("media"):
+        try:
+            relative = stored.relative_to(root)
+        except ValueError:
+            continue
+        return str(media_root(account_id) / relative)
+    return text
+
+
 def resolve_asset_file(account_id: str, asset_id: str, area: str, filename: str | None = None) -> Path:
     asset = get_asset(account_id, asset_id)
     if not asset:
@@ -424,17 +444,18 @@ def _public_asset(row: dict[str, Any]) -> dict[str, Any]:
     thumbnails = [_asset_file_url(asset_id, "cache", Path(str(item)).name) for item in thumbnails_abs]
     preview_src = _asset_file_url(asset_id, "original")
     duration = IMAGE_DURATION if row.get("media_kind") == "image" else max(float(row.get("duration") or 0.0), 0.0)
+    account_id_value = str(row.get("account_id") or "")
     return attach_asset_identity({
         "id": asset_id,
         "asset_id": asset_id,
-        "account_id": str(row.get("account_id") or ""),
+        "account_id": account_id_value,
         "name": str(row.get("name") or "media"),
         "media_kind": str(row.get("media_kind") or "video"),
         "mime_type": str(row.get("mime_type") or metadata.get("mime_type") or ""),
         "fingerprint": str(row.get("fingerprint") or ""),
-        "original_path": str(row.get("original_path") or row.get("storage_path") or ""),
-        "storage_path": str(row.get("storage_path") or row.get("source_path") or ""),
-        "source_path": str(row.get("source_path") or row.get("storage_path") or ""),
+        "original_path": _in_current_library(account_id_value, row.get("original_path") or row.get("storage_path")),
+        "storage_path": _in_current_library(account_id_value, row.get("storage_path") or row.get("source_path")),
+        "source_path": _in_current_library(account_id_value, row.get("source_path") or row.get("storage_path")),
         "preview_src": preview_src,
         "thumbnail_src": thumbnails[0] if thumbnails else "",
         "thumbnails": thumbnails,
