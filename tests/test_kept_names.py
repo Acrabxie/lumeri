@@ -21,6 +21,8 @@ REPO = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def user_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
+    # Path.home() reads USERPROFILE on Windows and ignores HOME there.
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     return tmp_path
 
 
