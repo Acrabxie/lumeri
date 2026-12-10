@@ -9,7 +9,6 @@ dependencies = [
     "opencv-python>=4.9",
     "scikit-image>=0.22",
     "onnxruntime>=1.20",
-    "moviepy>=1.0",
     "librosa>=0.10",
     "pydub>=0.25",
     "soundfile>=0.12",
