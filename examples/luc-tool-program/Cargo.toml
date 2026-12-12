@@ -1,0 +1,23 @@
+[package]
+name = "lumeri-tool-program"
+version = "0.1.0"
+edition = "2024"
+description = "get_timeline as a program a layer brings to Lumeri's timeline inspector (lumeri.tool.program/v1)"
+publish = false
+
+# Its own workspace: built on its own, outside any other.
+[workspace]
+
+[[bin]]
+name = "lumeri-tool-program"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "=1.0.149"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

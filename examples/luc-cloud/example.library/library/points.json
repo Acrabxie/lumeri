@@ -1,0 +1,4 @@
+{
+  "format": "lumeri.library/v1",
+  "points": [{"name": "center", "x": 0.5, "y": 0.5, "space": "normalized-canvas"}]
+}
