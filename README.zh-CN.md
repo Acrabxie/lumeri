@@ -58,7 +58,7 @@
 | | 是什么 | 在哪 |
 |---|---|---|
 | **Lumeri Video** | 从想法到可编辑的时间线。会话、计划、素材、预览和时间线都在同一个项目里。 | [video.lumeri.io](https://video.lumeri.io/) |
-| **Lumeri Quanta** | 下一代 PPT：会播放、会等待、会分支也有记忆的场景，存成本地优先的 `.qua` 文件。[文件格式](quanta/README.zh-CN.md)属于公有领域。 | [quanta.lumeri.io](https://quanta.lumeri.io/) |
+| **Lumeri Quanta**（已冻结） | 2026 年 12 月起冻结。它曾是下一代 PPT：会播放、会等待、会分支也有记忆的场景，存成本地优先的 `.qua` 文件。[文件格式](quanta/README.zh-CN.md)继续属于公有领域。 | [quanta.lumeri.io](https://quanta.lumeri.io/) |
 | **Lumeri CLI** | `luvi` 和 `luqu`：在终端里用同一个本机运行时，过程随时可见。 | [cli.lumeri.io](https://cli.lumeri.io/) |
 | **Lumeri Store** | 创作者明确选择公开的 Skill、Point Library 和 Workflow。 | [skills.lumeri.io](https://skills.lumeri.io/) |
 | **文档** | 给创作者的指南，给开发者和集成方的参考。 | [docs.lumeri.io](https://docs.lumeri.io/) |
