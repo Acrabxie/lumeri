@@ -1,0 +1,39 @@
+{
+  "compatibility": {
+    "runtime": ">=1.0.0 <2.0.0"
+  },
+  "format": "lumeri.luc.distribution/v1",
+  "host": {
+    "protocols": [
+      "lumeri.skill/v1",
+      "lumeri.workflow/v1"
+    ],
+    "apis": {
+      "optional": [],
+      "required": [
+        "project.read"
+      ]
+    },
+    "capabilities": [],
+    "editable": "none",
+    "permissions": [
+      "project.read"
+    ]
+  },
+  "identity": {
+    "id": "com.example.skill-workflow",
+    "version": "1.0.0"
+  },
+  "kind": "luc",
+  "metadata": {
+    "description": "Internal fixture demonstrating one Luc with both Skill and Workflow protocols.",
+    "display_name": "Example Skill and Workflow",
+    "tags": [
+      "example",
+      "internal",
+      "workflow"
+    ]
+  },
+  "readme": "README.md",
+  "summary": "Example multi-protocol Luc for Luc Cloud v0.1 tests."
+}
