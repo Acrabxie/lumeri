@@ -2,6 +2,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
+> **Frozen (December 2026).** Lumeri Quanta is frozen: no new features, and the
+> `.qua` format stays at version 4. What Quanta set out to do (content that plays
+> over time, waits for the viewer and branches) can now be done in plain HTML, so a
+> separate format no longer earns its place. The specification and samples stay
+> here under CC0, and the code stays here under MIT.
+
 Lumeri Quanta is the next-gen PPT: a presentation that plays, waits for the
 viewer, branches and remembers what they chose. A Quanta work is one `.qua` file.
 
@@ -13,8 +19,8 @@ viewer, branches and remembers what they chose. A Quanta work is one `.qua` file
 You can build a reader, writer, player or converter for `.qua` from the
 specification alone. Quanta's layout engine is already in
 [`lumeri/quanta/`](../lumeri/quanta/) and the canvas renderer, LumenFrame, in
-[`lumenframe/`](../lumenframe/). The v4 reader, players and editor are not in this
-repository yet; they will be added here under the MIT License.
+[`lumenframe/`](../lumenframe/). With the freeze, the v4 reader, players and editor
+will not be added to this repository.
 
 ## License
 

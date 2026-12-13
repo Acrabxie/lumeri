@@ -37,6 +37,7 @@ This is **Lumeri Video** — an agentic video project workspace.
 
 - `lumenframe/` — Composition engine and craft libraries (grade, type, camera, framing, cutting, rhythm, vector motion)
 - `quanta/format/` — The `.qua` file format specification and samples (CC0)
+- Quanta is frozen (December 2026): don't add Quanta features or revise the `.qua` format
 - `docs/luc/` — Luc package specification, runtime contract, permissions and protocol
 - `contracts/interfaces/` — Machine-readable interface contracts for runtime modules (JSON)
 

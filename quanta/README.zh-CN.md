@@ -2,6 +2,10 @@
 
 [English](README.md) | 简体中文
 
+> **已冻结（2026 年 12 月）。** Lumeri Quanta 已冻结：不再加新功能，`.qua` 格式停在第 4 版。
+> Quanta 想做的事（内容按时间播放、停下来等观众、按选择分支）现在用普通 HTML 就能做到，
+> 单独维持一种格式已经没有必要。规范和样片继续按 CC0 留在这里，代码继续按 MIT 留在这里。
+
 Lumeri Quanta 是下一代 PPT：会播放、会停下来等观众、会分支，也记得观众选过什么。一份
 Quanta 作品就是一个 `.qua` 文件。
 
@@ -12,8 +16,7 @@ Quanta 作品就是一个 `.qua` 文件。
 
 只看规范就能写出 `.qua` 的读取器、写入器、播放器或转换器。Quanta 的排版引擎已经在
 [`lumeri/quanta/`](../lumeri/quanta/)，画布渲染器 LumenFrame 在
-[`lumenframe/`](../lumenframe/)。第 4 版的读取器、播放器和编辑器还没放进这个仓库，之后会以
-MIT 许可放到这里。
+[`lumenframe/`](../lumenframe/)。冻结之后，第 4 版的读取器、播放器和编辑器不会再放进这个仓库。
 
 ## 许可
 

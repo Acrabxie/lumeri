@@ -1,5 +1,8 @@
 # The `.qua` file format (Quanta v4)
 
+> **Frozen.** Lumeri Quanta was frozen in December 2026. Version 4 is the final
+> version of the `.qua` format and will not be revised. See [Quanta](../README.md).
+
 Revision 2026-10-31. Acrabxie dedicates this document and the sample files next to
 it to the public domain under [CC0 1.0](LICENSE). You may implement, copy, extend
 or redistribute them for any purpose, without asking and without attribution.
