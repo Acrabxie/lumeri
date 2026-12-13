@@ -44,9 +44,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:269-276"
-      ],
+      "evidence": [],
       "notes": "Duplicate protocol_id refuses. Optional bind_host runs first. No deadline; retry after success is a duplicate."
     },
     {
@@ -98,9 +96,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc.py:278-461"
-      ],
+      "evidence": [],
       "notes": "grants defaults empty, authorization hash None, check_only false. check_only validates without registering capabilities. Successful retry conflicts with registered capability ids. No deadline. Host API and concrete adapter errors additionally propagate; see their interfaces."
     },
     {
@@ -135,9 +131,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:495-523"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -167,9 +161,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:525-537"
-      ],
+      "evidence": [],
       "notes": "Optional adapter describe hooks may propagate their own errors. Host json_value bounds output; no deadline."
     },
     {
@@ -204,9 +196,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc.py:539-577"
-      ],
+      "evidence": [],
       "notes": "Reauthorizes every effective API then invokes and validates model output. Concrete API/adapter refusal codes also propagate; no closed generic error union or deadline. input_error_code can convert invalid input to ToolRefused."
     },
     {
@@ -236,9 +226,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:489-493"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -262,9 +250,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:463-468"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -290,9 +276,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:470-474"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -311,9 +295,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:486-487"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     }
   ],
@@ -323,17 +305,13 @@
       "name": "capabilities_per_package",
       "value": 32,
       "unit": "capabilities",
-      "evidence": [
-        "lumeri_runtime/luc.py:337-339"
-      ]
+      "evidence": []
     },
     {
       "name": "json_resource_bytes",
       "value": 65536,
       "unit": "UTF-8 JSON bytes",
-      "evidence": [
-        "lumeri_runtime/luc.py:31-48"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -353,9 +331,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc.py:278-461"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -366,9 +342,7 @@
     {
       "text": "LucHost itself checks no interface. A layered Luc is held to its module's interface before it loads, in the two places layers are applied (luc_local.lay_on and the bootstrap loop of official_luc, through luc_interface_gate). At run, invoke validates every input and output against the capability's schemas, which the load gate holds to the contract; an error code outside the contract or a missed deadline is not counted as a break. That matters once a layer can bring code (the code sandbox); today none can.",
       "evidence": [
-        "docs/luc/interfaces.md:50-58",
-        "lumeri_runtime/luc_interface_gate.py:84-167",
-        "lumeri_runtime/luc.py:539-577"
+        "docs/luc/interfaces.md:50-58"
       ],
       "test": null
     }

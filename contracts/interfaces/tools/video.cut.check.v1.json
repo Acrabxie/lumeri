@@ -9,7 +9,7 @@
     "kind": "luc-protocol",
     "protocol": "lumeri.tool/v2",
     "surface": "packaged-agent-tool",
-    "notes": "Reached by the agent through luc_invoke with capability_id video.cut.check; the Runtime runs the packaged tool check_cut. A standalone delivery-render wrapper helper also exists in lumeri_runtime/export_check.py:159-259, exercised in tests and not wired into delivery rendering."
+    "notes": "Reached by the agent through luc_invoke with capability_id video.cut.check; the Runtime runs the packaged tool check_cut. A standalone delivery-render wrapper helper also exists in export_check.py (1.1 source), exercised in tests and not wired into delivery rendering."
   },
   "replaceability": {
     "class": "sandboxed",
@@ -158,13 +158,8 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "official_luc/cut-check/tools.py:781-826",
-        "lumeri_runtime/luc_packaged_tools.py:202-230",
-        "lumeri_runtime/worker.py:6296-6320",
-        "official_luc/cut-check/manifest.json"
-      ],
-      "notes": "No deadline is enforced on a packaged read; the tool reads the timeline and media list once. The shipped output_schema is the bare {type: object} (lumeri_runtime/luc_packaged_tools.py:556); this contract is the real one."
+      "evidence": [],
+      "notes": "No deadline is enforced on a packaged read; the tool reads the timeline and media list once. The shipped output_schema is the bare {type: object} (luc_packaged_tools.py (1.1 source)); this contract is the real one."
     }
   ],
   "events": [
@@ -210,11 +205,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_tool_program.py:267-303",
-        "lumeri_runtime/export_check.py:77-105",
-        "lumeri_runtime/export_check.py:194"
-      ],
+      "evidence": [],
       "notes": "Emitted once per Session in a start by luc_tool_program._notice (with layer {id, version} and no capability_id) when a layer's program breaks and the Official code answers instead; emitted once per turn_id by export_check._event (including capability_id and the entry's {id, version} identity mapping in layer) when the standalone export_check.wrap helper falls back to the unaugmented render receipt."
     }
   ],
@@ -223,54 +214,42 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters of the rendered result the model sees; longer is cut with a note",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:43",
-        "lumeri_runtime/agent_turn.py:427-434"
-      ]
+      "evidence": []
     },
     {
       "name": "quality_max_chars",
       "value": 32,
       "unit": "characters of the optional quality argument",
-      "evidence": [
-        "official_luc/cut-check/tools.py:82",
-        "official_luc/cut-check/tools.py:785-787"
-      ]
+      "evidence": []
     },
     {
       "name": "self_check_max_findings",
       "value": 512,
       "unit": "findings accepted on a delivery-render self_check receipt",
-      "evidence": [
-        "lumeri_runtime/export_check.py:29",
-        "lumeri_runtime/export_check.py:52-53"
-      ]
+      "evidence": []
     },
     {
       "name": "self_check_max_findings_bytes",
       "value": 262144,
       "unit": "UTF-8 JSON bytes of findings accepted on a delivery-render self_check receipt",
-      "evidence": [
-        "lumeri_runtime/export_check.py:30",
-        "lumeri_runtime/export_check.py:61-63"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "reads-only",
       "text": "Calling check_cut never changes the Project: it authorizes only project.read and holds no edit scope.",
-      "test": "tests/test_official_luc_cut_check.py::test_the_package_cannot_write_even_if_its_code_tried"
+      "test": null
     },
     {
       "id": "invalid-arguments-refused",
       "text": "Unknown arguments, a non-string or oversized quality, or a malformed analysis object are refused with arguments_invalid before reading the Project.",
-      "test": "tests/test_official_luc_cut_check.py::test_a_malformed_analysis_is_refused_through_the_loader"
+      "test": null
     },
     {
       "id": "switched-off-removes-tool",
       "text": "When lumeri.cut-check is switched off in [luc] config, video.cut.check is not offered to the agent.",
-      "test": "tests/test_official_luc_cut_check.py::test_switched_off_in_the_config_the_tool_is_not_offered"
+      "test": null
     }
   ],
   "failure": {
@@ -280,30 +259,18 @@
       "Its result does not keep the output schema, or its refusal names an error code not listed here."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_tool_program.py:169-223",
-      "lumeri_runtime/luc_tool_program.py:234-265",
-      "lumeri_runtime/luc_packaged_tools.py:610-622",
-      "lumeri_runtime/export_check.py:93-118"
-    ],
+    "evidence": [],
     "notes": "The Official code answers the same call, and every call of this Luc for the rest of the start; the Session hears luc.module_fell_back once and luc_breaker counts one break."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_official_luc_cut_check.py",
-      "tests/test_cut_check_contract.py",
-      "tests/test_runtime_export_check.py",
-      "tests/test_luc_tool_program.py"
-    ],
-    "notes": "Tested as an agent tool via luc_invoke, with a replacement tool program in the sandbox (on and break), and with the standalone export_check.wrap helper in tests/test_runtime_export_check.py (not wired into delivery rendering)."
+    "tests": [],
+    "notes": "Tested as an agent tool via luc_invoke, with a replacement tool program in the sandbox (on and break), and with the standalone export_check.wrap helper in test_runtime_export_check.py (1.1 source) (not wired into delivery rendering)."
   },
   "known_deviations": [
     {
       "text": "Stopping the turn does not stop a program mid-call; the 10 s deadline per answer and the bound of 256 host calls end it.",
-      "evidence": [
-        "lumeri_runtime/luc_tool_program.py:169-223"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

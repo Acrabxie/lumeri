@@ -49,10 +49,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:40-43",
-        "lumeri_runtime/luc_distribution/activation.py:97-132"
-      ],
+      "evidence": [],
       "notes": "No deadline. Computes approval hash bound to previous selection, exact resolution and mode. Profile/receipt corruption can propagate E_LUC_PROFILE_CORRUPT or E_LUC_ACTIVATION_CORRUPT."
     },
     {
@@ -92,9 +89,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:45-95"
-      ],
+      "evidence": [],
       "notes": "No deadline. Same selection reuses immutable receipt and adds no history entry. Exact fresh hash required for expansions; a stale or unnecessary authorization is refused. No live Runtime restart."
     },
     {
@@ -122,9 +117,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:134-156"
-      ],
+      "evidence": [],
       "notes": "No deadline. Every retry moves the cursor backward again; sources remain untouched."
     },
     {
@@ -152,9 +145,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:158-179"
-      ],
+      "evidence": [],
       "notes": "No deadline. Every retry moves the cursor forward again."
     },
     {
@@ -180,9 +171,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:181-184"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -208,9 +197,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:190-192"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -238,9 +225,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:194-205"
-      ],
+      "evidence": [],
       "notes": "No deadline. Repeating on the same selected activation naturally records it healthy and pins last-known-good; this is explicit health bookkeeping, not a probe."
     },
     {
@@ -269,9 +254,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:207-238"
-      ],
+      "evidence": [],
       "notes": "No deadline. Can select a distinct last-known-good receipt. If none, records failed validation then raises E_LUC_LKG_EMPTY. Retrying with old activation_id may fail because selected activation changed."
     }
   ],
@@ -281,7 +264,7 @@
     {
       "id": "history-not-patching",
       "text": "Rollback/redo select immutable receipts without reverse-patching sources.",
-      "test": "tests/test_luc_distribution.py::test_activation_is_atomic_reference_selection_and_rollback_does_not_patch_sources"
+      "test": null
     },
     {
       "id": "health-is-explicit",
@@ -294,25 +277,17 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/luc_distribution/activation.py:134-238"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_distribution.py::test_activation_is_atomic_reference_selection_and_rollback_does_not_patch_sources"
-    ],
+    "tests": [],
     "notes": "Existing tests listed here were inspected, not run for this documentation task. The area checker validates the contract files; it does not exercise runtime behavior."
   },
   "known_deviations": [
     {
       "text": "mark_failed and last_known_good have no production Runtime caller. They may restore an earlier layer set, so they are not the self-Luc original-fallback path.",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/activation.py:190-238",
-        "lumeri_runtime/luc_interactions.py:212-230",
-        "lumeri_runtime/worker.py:8087-8132"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

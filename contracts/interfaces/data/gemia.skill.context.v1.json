@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Trusted integrity and binding machinery remains controlled by Lumeri.",
-    "decided": "today's code: lumeri_runtime/native_skill_panel.py:80-126"
+    "decided": "today's code: native_skill_panel.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -33,9 +33,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:118-130"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Requires native-skill-context surface, exact instruction/hash/dependencies, fixed schemas and no edit or Host authority. Mismatches raise ValueError without a code."
     },
     {
@@ -53,9 +51,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:155-171"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Inputs shown are arguments; capability/context are trusted binding parameters. Checks source text unchanged, then calls pinned bundle builder with budget default 5000. Output is context only; Project revision is unchanged."
     }
   ],
@@ -73,10 +69,7 @@
       "Validation failure or an unavailable native dependency."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/native_skill_panel.py:155-158",
-      "lumeri_runtime/native_luc_catalog.py:27-41"
-    ],
+    "evidence": [],
     "notes": "This original seam does not install replacement layers or implement automatic original fallback."
   },
   "conformance": {
@@ -87,9 +80,7 @@
   "known_deviations": [
     {
       "text": "The factory loads only the Video timeline-ops native Skill from lumeri; its Python callable and local source text remain required.",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:269-285"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

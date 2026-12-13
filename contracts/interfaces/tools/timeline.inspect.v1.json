@@ -71,13 +71,8 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "official_luc/timeline-inspector/tools.py:4-15",
-        "lumeri_runtime/luc_packaged_tools.py:202-211",
-        "lumeri_runtime/worker.py:6280-6304",
-        "official_luc/timeline-inspector/manifest.json"
-      ],
-      "notes": "No deadline is enforced on a packaged read today; the call is one document read. The shipped output_schema is the bare {type: object} (luc_packaged_tools.py:556); this contract is the real one."
+      "evidence": [],
+      "notes": "No deadline is enforced on a packaged read today; the call is one document read. The shipped output_schema is the bare {type: object} (luc_packaged_tools.py:580); this contract is the real one."
     }
   ],
   "events": [
@@ -120,9 +115,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_tool_program.py:267-303"
-      ],
+      "evidence": [],
       "notes": "Once per Session in a start, when a layer's program broke and the Official code answers instead."
     }
   ],
@@ -131,10 +124,7 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters of the rendered result the model sees; longer is cut with a note",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:42",
-        "lumeri_runtime/agent_turn.py:425-429"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -151,7 +141,7 @@
     {
       "id": "kept-in-safe-mode",
       "text": "It is offered in safe mode and on a Host that cannot write the Project, where every timeline writing capability is absent.",
-      "test": "tests/test_official_luc_timeline_editor.py::test_safe_mode_and_a_read_only_host_leave_the_editor_out"
+      "test": null
     }
   ],
   "failure": {
@@ -161,35 +151,23 @@
       "Its result does not keep the output schema, or its refusal names an error code not listed here."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_tool_program.py:169-223",
-      "lumeri_runtime/luc_tool_program.py:234-265",
-      "lumeri_runtime/luc_packaged_tools.py:610-622"
-    ],
+    "evidence": [],
     "notes": "The Official code answers the same call, and every call of this Luc for the rest of the start; the Session hears luc.module_fell_back once and luc_breaker counts one break. Without a program, a call that raises or refuses reaches the agent as a refusal."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_official_luc_timeline_editor.py",
-      "tests/test_luc_tool_program.py"
-    ],
-    "notes": "The tool is exercised by the timeline editor tests; no test validates its answer against this output schema yet. tests/test_luc_tool_program.py holds a replacement to this interface: the load gate, the answers the Runtime accepts, and the fallback to the Official code."
+    "tests": [],
+    "notes": "The tool is exercised by the timeline editor tests; no test validates its answer against this output schema yet. test_luc_tool_program.py (1.1 source) holds a replacement to this interface: the load gate, the answers the Runtime accepts, and the fallback to the Official code."
   },
   "known_deviations": [
     {
       "text": "Only the agent's call goes to a layer's program. Where the editor asks a packaged tool directly through the Worker's own routes, the Official code answers.",
-      "evidence": [
-        "lumeri_runtime/worker.py:3129-3132",
-        "lumeri_runtime/worker.py:3913-3927"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Stopping the turn does not stop a program mid-call; the 10 s deadline per answer and the bound of 256 host calls end it.",
-      "evidence": [
-        "lumeri_runtime/luc_tool_program.py:169-223"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

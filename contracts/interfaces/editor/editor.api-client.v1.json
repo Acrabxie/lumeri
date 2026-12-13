@@ -7,12 +7,12 @@
   "summary": "The editor's one fetch (window.LumeriApi.fetch): it versions known roots under /api/v1, stamps X-Request-ID and X-Lumeri-Product, and on a cloud-session validation failure refreshes /auth/session once and replays the request only for the same account.",
   "carrier": {
     "kind": "browser",
-    "notes": "static/v3/api-client.js, hand-written. The generated client static/v3/generated/runtime-v1.js (scripts/generate_runtime_contract.py) is not loaded by the page."
+    "notes": "static/v3/api-client.js, hand-written. The generated client runtime-v1.js (1.1 source) is not loaded by the page."
   },
   "replaceability": {
     "class": "lumeri-only",
     "why": "It carries the creator's account boundary into every request; a replacement could replay a request across accounts.",
-    "decided": "self-Luc spec v0.3 foundation (accounts and the editor page shell); docs/luc/self-luc-inventory.md:103"
+    "decided": "self-Luc spec v0.3 foundation (accounts and the editor page shell)"
   },
   "reach": {
     "permissions": [],
@@ -58,17 +58,17 @@
     {
       "id": "refresh-once",
       "text": "A cloud-session validation failure refreshes the session and retries once.",
-      "test": "tests/test_v3_api_client.py::test_cloud_session_validation_failure_refreshes_and_retries_once"
+      "test": null
     },
     {
       "id": "never-across-accounts",
       "text": "Revalidation never replays a request across accounts.",
-      "test": "tests/test_v3_api_client.py::test_revalidation_never_replays_a_request_across_accounts"
+      "test": null
     },
     {
       "id": "no-stream-replay",
       "text": "A streaming request body is never replayed.",
-      "test": "tests/test_v3_api_client.py::test_streaming_request_body_is_never_replayed"
+      "test": null
     }
   ],
   "failure": {
@@ -82,17 +82,14 @@
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_v3_api_client.py"
-    ]
+    "tests": []
   },
   "known_deviations": [
     {
       "text": "The page uses a hand-written client and the 1.0 route names; the client generated from the Runtime contract is shipped beside it but unused, so the page is not held to the contract.",
       "evidence": [
         "static/v3/api-client.js:4-15",
-        "static/v3/index.html:483-500",
-        "scripts/generate_runtime_contract.py:1023"
+        "static/v3/index.html:491-513"
       ],
       "test": null
     }

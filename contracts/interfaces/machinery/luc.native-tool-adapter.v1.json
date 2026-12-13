@@ -42,9 +42,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_adapters.py:96-119"
-      ],
+      "evidence": [],
       "notes": "No deadline. Native tool must exist, surface is native-agent-tool, and schemas must match tool.parameters and object result. Mismatches raise ValueError."
     },
     {
@@ -72,9 +70,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_adapters.py:77-94"
-      ],
+      "evidence": [],
       "notes": "No deadline. All binding APIs must be required, no excess API/permission reach; read tools edit none and writes must be fully covered. Refuses via ValueError."
     },
     {
@@ -108,9 +104,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_adapters.py:139-153"
-      ],
+      "evidence": [],
       "notes": "No deadline at adapter; native tool keeps its own idempotency and domain refusals. Effective editable scope is rechecked, then tool.run(context, arguments). Native result validator can raise ValidationError."
     }
   ],
@@ -128,9 +122,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_adapters.py:103-153"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -140,9 +132,7 @@
   "known_deviations": [
     {
       "text": "Core's NATIVE_AGENT_TOOL_POLICIES is empty today; this compatibility adapter does not establish a live binding for any shipped tool.",
-      "evidence": [
-        "lumeri_runtime/native_luc_catalog.py:9-13"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -10,9 +10,9 @@
     "surface": "document.json#/quanta; Python lumeri_runtime.quanta:walk"
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "The module holds Project integrity or trusted execution authority.",
-    "decided": "today's code: lumeri_runtime/quanta.py:55-74"
+    "class": "reviewed",
+    "why": "It holds the creator's work, class 2: replaced only whole, with Lumeri's review; no layer lies on it, so nothing patches part of it and loses work.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was lumeri-only)"
   },
   "reach": {
     "permissions": [],
@@ -37,9 +37,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/quanta.py:19-35"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. "
     },
     {
@@ -74,9 +72,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/quanta.py:38-45"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. "
     },
     {
@@ -115,9 +111,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/quanta.py:48-74"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. Input is root; output is depth-first tuples projected as arrays. Root is always group; a state has no children; content cannot nest inside content."
     }
   ],
@@ -127,18 +121,13 @@
       "name": "tree_depth",
       "value": 32,
       "unit": "exclusive depth ceiling, root is zero",
-      "evidence": [
-        "lumeri_runtime/quanta.py:19-21",
-        "lumeri_runtime/quanta.py:64-65"
-      ]
+      "evidence": []
     },
     {
       "name": "nodes",
       "value": 4096,
       "unit": "nodes including root",
-      "evidence": [
-        "lumeri_runtime/quanta.py:68-69"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -153,9 +142,7 @@
       "An unhandled exception, invalid output, or failed declared artifact check."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/quanta.py:55-74"
-    ],
+    "evidence": [],
     "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
   },
   "conformance": {
@@ -166,10 +153,7 @@
   "known_deviations": [
     {
       "text": "Quanta graph writes are delegated to the Official package through document.tools; this traversal supplies no staged write or automatic layer fallback. The shared document commit still has separate file replacements.",
-      "evidence": [
-        "lumeri_runtime/document_tools.py:64-74",
-        "lumeri_runtime/projects.py:298-309"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

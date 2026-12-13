@@ -49,9 +49,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:93-151"
-      ],
+      "evidence": [],
       "notes": "No deadline. Requires agent.replace only, no APIs, editable none, valid short name and English instruction letters; UTF-8 instructions <=2400 bytes. ValueError maps at Host load."
     },
     {
@@ -81,9 +79,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:153-166"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -116,9 +112,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:185-205"
-      ],
+      "evidence": [],
       "notes": "No deadline. Conflict code is returned as metadata; two active stand-ins means neither answers."
     },
     {
@@ -150,9 +144,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:208-240"
-      ],
+      "evidence": [],
       "notes": "No deadline. Raises StandInBroken before model reservation when instructions/profile break; Worker decides the original fallback. No active single stand-in returns None. The opaque AgentStepProfile output is not a JSON wire value; its cross-area interface id has not yet been supplied, so no foreign shape is duplicated."
     }
   ],
@@ -162,16 +154,14 @@
       "name": "instruction_bytes",
       "value": 2400,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:136-140"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "product-ceilings",
       "text": "A stand-in replaces instructions only; Host frame, product, maximum tokens and cost ceiling remain Lumeri's.",
-      "test": "tests/test_luc_agent.py::test_a_reviewed_luc_stands_in_inside_lumeris_frame_and_bounds"
+      "test": null
     }
   ],
   "failure": {
@@ -179,24 +169,17 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_agent.py:208-240"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_agent.py::test_a_reviewed_luc_stands_in_inside_lumeris_frame_and_bounds"
-    ],
+    "tests": [],
     "notes": "Existing tests listed here were inspected, not run for this documentation task. The area checker validates the contract files; it does not exercise runtime behavior."
   },
   "known_deviations": [
     {
       "text": "The inventory's agent no-fallback claim predates StandInBroken and the per-start latch now in LucInteractions; this adapter alone still raises, and its caller owns fallback.",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:234-240",
-        "lumeri_runtime/luc_interactions.py:90-153"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

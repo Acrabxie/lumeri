@@ -1,19 +1,19 @@
 {
   "format": "lumeri.interface/v1",
-  "id": "iface:lf2.boundary/v1",
+  "id": "iface:lumenframe.core/v1",
   "version": "1.0.0",
   "area": "data",
-  "title": "LumenFrame 1.0/LF2 document normalization, catalog, and compilation boundary",
-  "summary": "In-tree Python boundary of the lumenframe package (model normalization, operation/effect/transition catalog, and compilation into a renderable LayerStack) across which the engine and LF2 handoff operate.",
+  "title": "LumenFrame composition model, catalog, and compilation",
+  "summary": "In-tree Python seam of LumenFrame, the module that manages LF2: the lumenframe package's model normalization, operation/effect/transition catalog, and compilation into a renderable LayerStack, across which the engine and LF2 compositions operate.",
   "carrier": {
     "kind": "python",
     "seam": "lumenframe.model:normalize_doc,lumenframe.compile:compile_to_layer_stack,lumenframe.catalog:effect_types,transition_kinds",
-    "notes": "In-tree lumenframe/* package consumed by lumeri_engine_cli.py and lumeri. Boundary contract only; the LF2 vector-scene authoring and LF on-demand handoff body on codex/lf2-lf-handoff-20261031 await the LF2 owner upon merge."
+    "notes": "Renamed 2026-12-09 from iface:lf2.boundary/v1 of module lumeri.lf2.boundary; the seam and operations did not change. In-tree lumenframe/* package consumed by lumeri_engine_cli.py and lumeri. Boundary contract only; the LF2 vector-scene authoring and LF on-demand handoff body on codex/lf2-lf-handoff-20261031 await the LF2 owner upon merge."
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "lumenframe is the internal composition model and compiler inside lumeri-engine; external replacement happens at the sandboxed engine subcommand seams (iface:lumen.canvas/v1, iface:video.render/v1, iface:engine.gemia/v1).",
-    "decided": "self-Luc spec v0.3 foundation (engine internal library under sandboxed engine seams); docs/luc/self-luc-inventory.md:164"
+    "class": "reviewed",
+    "why": "It holds the creator's work, class 2: replaced only whole, with Lumeri's review; no layer lies on it, so nothing patches part of it and loses work.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was lumeri-only)"
   },
   "reach": {
     "permissions": [],
@@ -118,17 +118,17 @@
     {
       "id": "normalize-is-pure-and-json-serialisable",
       "text": "normalize_doc never mutates its input and returns a valid JSON-serialisable document with a root composition layer.",
-      "test": "tests/test_lumenframe_core.py::test_empty_doc_is_valid_and_json_serialisable"
+      "test": null
     },
     {
       "id": "effects-catalog-matches-compiler-dispatch",
       "text": "effect_types() in lumenframe.catalog equals the keys of lumenframe.compile.EFFECTS with zero drift.",
-      "test": "tests/test_lumenframe_effects_table.py::test_effects_table_matches_catalog_no_drift"
+      "test": null
     },
     {
       "id": "transition-kinds-match-renderer",
       "text": "transition_kinds() in lumenframe.catalog covers the exact set of transition kinds implemented by the compiler.",
-      "test": "tests/test_lumenframe_transitions.py::test_transition_kinds_cover_the_renderer"
+      "test": null
     }
   ],
   "failure": {
@@ -145,13 +145,7 @@
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_lumenframe_core.py",
-      "tests/test_lumenframe_compile.py",
-      "tests/test_lumenframe_catalog.py",
-      "tests/test_lumenframe_effects_table.py",
-      "tests/test_lumenframe_transitions.py"
-    ],
+    "tests": [],
     "notes": "Covers the in-tree lumenframe boundary. The LF2 vector-scene authoring and LF on-demand handoff implementation on codex/lf2-lf-handoff-20261031 (5da36071) awaits the LF2 owner upon merge."
   },
   "known_deviations": [
@@ -167,7 +161,7 @@
   "open_questions": [
     {
       "for": "lumeri",
-      "text": "When branch codex/lf2-lf-handoff-20261031 merges, the LF2 owner should extend iface:lf2.boundary/v1 with the LF2 scene and LF handoff operations."
+      "text": "When branch codex/lf2-lf-handoff-20261031 merges, the LF2 owner should extend iface:lumenframe.core/v1 with the LF2 scene and LF handoff operations."
     }
   ]
 }

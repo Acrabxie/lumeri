@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Trusted integrity and binding machinery remains controlled by Lumeri.",
-    "decided": "today's code: lumeri_runtime/legacy_session_history.py:368-386"
+    "decided": "today's code: legacy_session_history.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -48,10 +48,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:300-325",
-        "lumeri_runtime/legacy_session_history.py:202-251"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Filters/coerces legacy display data; only user/status messages survive, with 300-message/8000-character limits. Runtime task/project media reconstruction fields become null."
     },
     {
@@ -69,9 +66,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:405-420"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. A missing current choice yields empty_record with current activation_revision."
     },
     {
@@ -106,9 +101,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:422-455"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Newest updated_at first, only live Sessions, at least one requested item; clip_count is zero and pinned false. Native live_sessions is any iterable."
     },
     {
@@ -133,9 +126,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:457-463"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Adds snapshot_id and id aliases. Missing record raises FileNotFoundError, not a coded error."
     },
     {
@@ -167,10 +158,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:465-498",
-        "lumeri_runtime/legacy_session_history.py:352-365"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Trusted caller verifies Session/Project/run ownership. Exact snapshot_revision is mandatory; save increments it. One record uses fsync/replace, then pruning is separate. No expected_project_revision/client_op_id atomic Project/result transaction; retry with old snapshot_revision fails."
     },
     {
@@ -210,9 +198,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:500-557"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Exact activation revision is mandatory; increments independent choice revision. An unsaved live Session can first get a revision-zero record. Record, pruning and current.json are separate durable operations, not one atomic Project/client_op_id commit. Retry with old activation revision fails; trusted callbacks may propagate their own errors."
     }
   ],
@@ -222,38 +208,31 @@
       "name": "snapshots",
       "value": 200,
       "unit": "retained records; chosen record is protected",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:559-577"
-      ]
+      "evidence": []
     },
     {
       "name": "messages",
       "value": 300,
       "unit": "most recent input messages before filtering",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:202-228"
-      ]
+      "evidence": []
     },
     {
       "name": "message_chars",
       "value": 8000,
       "unit": "characters per message",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:48-53",
-        "lumeri_runtime/legacy_session_history.py:213-218"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "snapshot-cas",
       "text": "A stale or omitted snapshot revision cannot overwrite a newer saved record.",
-      "test": "tests/test_runtime_legacy_session_history.py::test_a_save_must_have_seen_the_newest_save_of_its_session"
+      "test": null
     },
     {
       "id": "activation-cas",
       "text": "A stale choice cannot replace the newer current Session choice.",
-      "test": "tests/test_runtime_legacy_session_history.py::test_choosing_what_to_reopen_must_have_seen_the_newest_choice"
+      "test": null
     }
   ],
   "failure": {
@@ -261,9 +240,7 @@
       "Validation failure or an unavailable native dependency."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/legacy_session_history.py:368-386"
-    ],
+    "evidence": [],
     "notes": "This original seam does not install replacement layers or implement automatic original fallback."
   },
   "conformance": {
@@ -274,18 +251,12 @@
   "known_deviations": [
     {
       "text": "Legacy history saves and current selection bypass Project revision advancement and have no client_op_id durable result record. Per-file replacement does not make multi-file activation and pruning atomic.",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:492-497",
-        "lumeri_runtime/legacy_session_history.py:542-552"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Task/project-state reconstruction and cloud history upload from 1.0 are absent; this is a local editor compatibility store.",
-      "evidence": [
-        "lumeri_runtime/legacy_session_history.py:27-29",
-        "lumeri_runtime/legacy_session_history.py:320-325"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

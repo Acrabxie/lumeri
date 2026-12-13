@@ -15,7 +15,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "A replacement runs in a sandboxed Panel frame with no network and reaches the Project only through the bridge calls this role allows (project.view, selection.view, panel.state, workspace.context). When disabled or broken, the editor's built-in preview answers.",
-    "decided": "self-Luc spec v0.3 and W4 plan; docs/luc/self-luc-inventory.md:95"
+    "decided": "self-Luc spec v0.3 and W4 plan"
   },
   "reach": {
     "permissions": [
@@ -65,8 +65,7 @@
       "idempotency": "natural",
       "status": "defined",
       "evidence": [
-        "lumeri_runtime/luc_workspace.py:726-760",
-        "static/v3/v3.js:14025-14098"
+        "static/v3/v3.js:15412-15485"
       ]
     },
     {
@@ -95,7 +94,7 @@
       "idempotency": "natural",
       "status": "defined",
       "evidence": [
-        "static/v3/v3.js:2790-2831"
+        "static/v3/v3.js:3133-3174"
       ]
     }
   ],
@@ -106,7 +105,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/project.changed"
       },
       "evidence": [
-        "static/v3/v3.js:14025-14098"
+        "static/v3/v3.js:15412-15485"
       ]
     },
     {
@@ -115,7 +114,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/selection.changed"
       },
       "evidence": [
-        "static/v3/v3.js:585-597"
+        "static/v3/v3.js:641-653"
       ]
     },
     {
@@ -124,7 +123,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/locale.changed"
       },
       "evidence": [
-        "static/v3/v3.js:15510-15518"
+        "static/v3/v3.js:17022-17030"
       ]
     },
     {
@@ -132,9 +131,7 @@
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/theme.changed"
       },
-      "evidence": [
-        "static/v3/luc-panel-host.js:183-213"
-      ]
+      "evidence": []
     },
     {
       "name": "panel.visibility",
@@ -142,7 +139,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/panel.visibility"
       },
       "evidence": [
-        "static/v3/v3.js:580-584"
+        "static/v3/v3.js:636-640"
       ]
     },
     {
@@ -150,9 +147,7 @@
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/panel.resized"
       },
-      "evidence": [
-        "static/v3/luc-panel-host.js:183-213"
-      ]
+      "evidence": []
     }
   ],
   "bounds": [],
@@ -160,7 +155,7 @@
     {
       "id": "revision-scoped",
       "text": "A preview is requested for one Project revision and a stale answer is not painted into another Session; a broken Preview Panel falls back to the built-in monitor.",
-      "test": "tests/test_editor_w4_panels.py::test_preview_role_on_off_break"
+      "test": null
     }
   ],
   "failure": {
@@ -170,18 +165,12 @@
     ],
     "fallback": "builtin-view",
     "evidence": [
-      "lumeri_runtime/luc_workspace.py:726-760",
-      "lumeri_runtime/luc_interactions.py:340-368",
-      "static/v3/v3.js:14025-14098"
+      "static/v3/v3.js:15412-15485"
     ]
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_editor_w4_panels.py::test_preview_role_on_off_break",
-      "tests/test_editor_w4_panels.py::test_preview_role_disabled_returns_to_core",
-      "tests/test_editor_w4_panels.py::test_preview_role_break_falls_back_with_notice"
-    ]
+    "tests": []
   },
   "known_deviations": [],
   "open_questions": []

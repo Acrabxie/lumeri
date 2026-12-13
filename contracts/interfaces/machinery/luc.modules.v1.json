@@ -34,10 +34,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:371-449",
-        "lumeri_runtime/luc_interactions.py:971-999"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     }
   ],
@@ -55,9 +52,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_interactions.py:371-449"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -67,10 +62,7 @@
   "known_deviations": [
     {
       "text": "The view does not include every installed or switched-off package: it iterates loaded Official entries and adds the agent module, so it is not a full inventory.",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:381-383",
-        "lumeri_runtime/luc_interactions.py:408-445"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

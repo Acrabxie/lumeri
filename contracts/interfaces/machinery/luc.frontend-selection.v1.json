@@ -50,10 +50,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_frontend.py:63-108",
-        "lumeri_runtime/luc_frontend.py:111-140"
-      ],
+      "evidence": [],
       "notes": "No deadline. Re-verifies selected Official set and frontend pin. Stored-channel failure falls back to bundled set. Does not apply creator layers. Disabled or invalid frontend returns None."
     },
     {
@@ -93,9 +90,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_frontend.py:32-46"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -123,10 +118,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_frontend.py:48-50",
-        "lumeri_runtime/luc_frontend.py:111-140"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -150,9 +142,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_frontend.py:52-60"
-      ],
+      "evidence": [],
       "notes": "No deadline. Exact selected asset lookup; content_type uses mimetypes and defaults to application/octet-stream."
     }
   ],
@@ -175,9 +165,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "builtin-view",
-    "evidence": [
-      "lumeri_runtime/luc_frontend.py:69-108"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -187,9 +175,7 @@
   "known_deviations": [
     {
       "text": "The Gateway's frontend selector uses safe_mode=False and does not consult the interaction relay's safe-mode environment switch here. Recovery behavior for the page shell is separate from Worker package recovery.",
-      "evidence": [
-        "lumeri_runtime/luc_frontend.py:74-86"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -14,7 +14,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "The Luc references an immutable native prompt and the in-process lumeri planner assembler. A creator's layer on the Official package may add a sandboxed program (luc_tool_program) that answers for the capability while keeping its pinned native_skill, instruction hash and schema.",
-    "decided": "Acrab, 2026-10-24; sandboxed program replacement wired via luc_tool_program (lumeri_runtime/native_skill_panel.py:99-197, lumeri_runtime/luc_interface_gate.py:35-44)"
+    "decided": "Acrab, 2026-10-24; sandboxed program replacement wired via luc_tool_program (native_skill_panel.py (1.1 source), luc_interface_gate.py (1.1 source))"
   },
   "reach": {
     "permissions": [],
@@ -54,12 +54,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:50-80",
-        "lumeri_runtime/native_skill_panel.py:127-145",
-        "lumeri_runtime/native_skill_panel.py:170-196",
-        "lumeri_runtime/native_skill_panel.py:294-312"
-      ],
+      "evidence": [],
       "notes": "No timeout is enforced on this in-process assembly. Repeating a read reassembles the same pinned Skill against the same request/context; it checks that the source text still equals the bound instruction. Optional effective_request, has_video_context and budget default to empty, false and 5000. This legacy capability is reached through luc_invoke, not the v2 use_skill path."
     }
   ],
@@ -69,34 +64,26 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters before the model result is clipped; the cut notice is appended",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:43",
-        "lumeri_runtime/agent_turn.py:547-554"
-      ]
+      "evidence": []
     },
     {
       "name": "effective_request_chars",
       "value": 12000,
       "unit": "characters",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:50-57"
-      ]
+      "evidence": []
     },
     {
       "name": "budget",
       "value": 12000,
       "unit": "planner budget units, minimum one; default 5000",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:50-57",
-        "lumeri_runtime/native_skill_panel.py:184-189"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "assemble-not-execute",
       "text": "The result preserves every native planner chunk and dependency identity, without executing a Project edit.",
-      "test": "tests/test_official_luc_skill_panel.py::test_skill_invoke_preserves_all_native_prompt_fields_and_dependency_identity"
+      "test": null
     }
   ],
   "failure": {
@@ -106,18 +93,12 @@
       "An input, result or Host context fails validation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/native_skill_panel.py:170-196",
-      "lumeri_runtime/luc_tool_program.py:294-348"
-    ],
+    "evidence": [],
     "notes": "When a layer's program breaks, the adapter records the break in LucBreaker and falls back to the Official native-skill-prompt implementation for the rest of the start."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_official_luc_skill_panel.py",
-      "tests/test_luc_tool_program.py"
-    ],
+    "tests": [],
     "notes": "Verified across Official adapter tests and sandboxed program on/off/break replacement tests."
   },
   "known_deviations": [],

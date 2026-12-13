@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Holds Project integrity or trusted execution authority; replacing it requires Lumeri control.",
-    "decided": "today's code: lumeri_runtime/worker.py:9357-9374"
+    "decided": "today's code: worker.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -36,9 +36,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/worker.py:9393-9400"
-      ],
+      "evidence": [],
       "notes": "No fixed request deadline is enforced at this route. Lists account-owned projects."
     },
     {
@@ -56,10 +54,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/worker.py:1157-1164",
-        "lumeri_runtime/worker.py:9401-9403"
-      ],
+      "evidence": [],
       "notes": "No fixed request deadline is enforced at this route. Creates revision-zero descriptor. source_root import is refused; optional project_id is supported in code. No client_op_id result protocol or atomic Project multi-file commit; omitted id creates another Project on retry."
     },
     {
@@ -84,9 +79,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/worker.py:9404-9410"
-      ],
+      "evidence": [],
       "notes": "No fixed request deadline is enforced at this route. Account mismatch is hidden by repository not-found behavior."
     }
   ],
@@ -104,9 +97,7 @@
       "An unhandled exception, invalid output, or failed declared artifact check."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/worker.py:9393-9410"
-    ],
+    "evidence": [],
     "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
   },
   "conformance": {
@@ -117,10 +108,7 @@
   "known_deviations": [
     {
       "text": "Runtime type descriptors list source_root but creation rejects nonempty values; code also accepts project_id, which that descriptor omits. Request operation is draft for this mismatch.",
-      "evidence": [
-        "contracts/runtime-v1/runtime-contract.json:1942-1955",
-        "lumeri_runtime/worker.py:1157-1164"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

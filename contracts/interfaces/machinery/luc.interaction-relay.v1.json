@@ -42,9 +42,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:893-899"
-      ],
+      "evidence": [],
       "notes": "No deadline. Caches only successful construction, so failed bootstrap is retried on next call; construction errors propagate."
     },
     {
@@ -83,9 +81,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:569-620"
-      ],
+      "evidence": [],
       "notes": "No deadline: waits on a human-signaled threading.Event. Uses the Host surface input/output schemas. Target inspection and state restoration can propagate additional codes; the complete embedding error set is not closed here."
     },
     {
@@ -113,9 +109,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:463-482"
-      ],
+      "evidence": [],
       "notes": "No deadline. Returns interaction null when absent, otherwise latest interaction view; may settle a stale pending interaction. Runtime contract response type is referenced, not copied. State-store failures are not a closed error set."
     },
     {
@@ -160,10 +154,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:636-652",
-        "lumeri_runtime/luc_interactions.py:692-762"
-      ],
+      "evidence": [],
       "notes": "No deadline. submission_id deduplicates exact body digest and returns saved receipt; changed body conflicts. No enum exists for submission_id in this format, so idempotency is described here. Draft receipts retain only the latest 32. Confirm/apply failures propagate additional Host/Worker codes."
     },
     {
@@ -223,10 +214,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:654-690",
-        "lumeri_runtime/luc.py:602-660"
-      ],
+      "evidence": [],
       "notes": "No deadline. Completed writes only; a context-local Native proof authorizes issuing an opaque credential. Plain model echo cannot mint one. Body forbids confirmation_token on this path; further current-state/input refusals propagate."
     },
     {
@@ -254,9 +242,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:852-861"
-      ],
+      "evidence": [],
       "notes": "No deadline. Signals pending waiters and records cancelled outcome without taking the interaction lock, avoiding Worker lock inversion."
     }
   ],
@@ -266,9 +252,7 @@
       "payload": {
         "$contract": "contracts/runtime-v1/runtime-contract.json#/types/LucInteractionResponse"
       },
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:484-493"
-      ]
+      "evidence": []
     }
   ],
   "bounds": [
@@ -276,18 +260,13 @@
       "name": "state_bytes",
       "value": 2097152,
       "unit": "bytes",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:31-35"
-      ]
+      "evidence": []
     },
     {
       "name": "retained_draft_receipts",
       "value": 32,
       "unit": "receipts",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:34-35",
-        "lumeri_runtime/luc_interactions.py:765-769"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -312,9 +291,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_interactions.py:636-762"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -324,10 +301,7 @@
   "known_deviations": [
     {
       "text": "Governed composition commit is followed by readback validation and event/state delivery, which can still fail. This is not the spec's general staged-patch atomic replacement write protocol.",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:794-810",
-        "lumeri_runtime/luc_interactions.py:745-758"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

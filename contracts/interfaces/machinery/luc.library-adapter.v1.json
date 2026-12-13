@@ -46,9 +46,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_guides.py:244-325"
-      ],
+      "evidence": [],
       "notes": "No deadline. point-library surface, declared uses, bounded entries/steps and result-fit checks; rejects recipes naming undeclared capabilities. ValueError maps at Host load."
     },
     {
@@ -79,9 +77,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_guides.py:327-343"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -117,9 +113,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_guides.py:350-376"
-      ],
+      "evidence": [],
       "notes": "No deadline; reads do not execute recipe steps. Catalog query uses English keywords and whole rows are removed until the answer fits; entry and query selectors cannot be mixed."
     }
   ],
@@ -137,9 +131,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_guides.py:320-376"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

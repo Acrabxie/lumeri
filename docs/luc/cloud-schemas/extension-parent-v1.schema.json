@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/extension-parent-v1.schema.json",
+  "title": "Luc Cloud Extension Parent v1",
+  "type": "object",
+  "required": ["luc_id", "version_range", "base_source_hash", "cloud_package"],
+  "properties": {
+    "luc_id": {"type": "string", "minLength": 2, "maxLength": 160},
+    "extension_id": {"type": "string", "minLength": 2, "maxLength": 160},
+    "version_range": {"type": "string", "minLength": 1, "maxLength": 256},
+    "base_source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "cloud_package": {"type": "object", "required": ["owner", "package_name", "version"], "properties": {"owner": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"}, "package_name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"}, "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

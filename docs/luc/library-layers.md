@@ -111,7 +111,7 @@ version of the layer is a new file, and of several versions the newest lies.
 
 ## Held by
 
-`tests/test_luc_library_layer.py` checks that:
+`test_luc_library_layer.py` (1.1 source) checks that:
 
 - a `.lup` bound to the vector-motion code converts into a layer that carries
   only its data;

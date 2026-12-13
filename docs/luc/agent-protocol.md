@@ -4,10 +4,10 @@ Status: source, 2026-10-06. Not built, installed or published.
 
 This is the one description of how a Luc reaches the agent and what the agent
 may read of it. Where another document in this folder disagrees, this one and
-the code it names are right. The code is `lumeri_runtime/official_luc.py`
-(what the agent is handed), `lumeri_runtime/luc.py` (the Host) and
-`lumeri_runtime/luc_interactions.py` (human waits). The tests are
-`tests/test_luc_agent_protocol.py`.
+the code it names are right. The code is `official_luc.py` (1.1 source)
+(what the agent is handed), `luc.py` (1.1 source) (the Host) and
+`luc_interactions.py` (1.1 source) (human waits). The tests are
+`test_luc_agent_protocol.py` (1.1 source).
 
 ## The two rules
 
@@ -213,7 +213,7 @@ from the agent on that machine, and the `unavailable` row says so.
 
 One Official package is affected: `lumeri.timeline-ops-skill` (off by default)
 carries the 1.0 planner prompt in Chinese. Switched on, it loads and is
-withheld. `tests/test_luc_agent_protocol.py` pins that, with every Official
+withheld. `test_luc_agent_protocol.py` (1.1 source) pins that, with every Official
 Luc switched on, it is the only one.
 
 ## Never cut
@@ -235,15 +235,19 @@ As shipped the largest description is about 3300 characters, and discovery at
 ## Who may reach the agent
 
 - Only the verified Official set: the bundle sealed into the Runtime, or a
-  signed channel that replaced it (`official-channel.md`, not in this repository).
+  signed channel that replaced it (`official-channel.md`, 1.1 source).
 - Only what is switched on: `[luc]` in this machine's config file, then the
   Local Registry ([packaged-tools.md](packaged-tools.md), "The registry").
-- A creator customises a Luc with Extensions: layers on that one Luc
-  ([permissions.md](permissions.md), "A layer on a Luc";
-  [distribution.md](distribution.md)). Extensions change manifests and files
-  and never what the Luc may do; tool code from anyone but the signed index is
-  refused (`E_LUC_TOOL_CODE`). The agent is not told which layers lie on a Luc:
-  it reads the Luc as they leave it.
+- A creator customises a Luc with Extensions: layers on that Luc or on another
+  Extension on that same Luc ([permissions.md](permissions.md), "A layer on a
+  Luc"; [distribution.md](distribution.md)). Extensions change manifests and
+  files and never what the Luc may do; tool code from anyone but the signed
+  index is refused (`E_LUC_TOOL_CODE`). The agent is not told which layers lie
+  on a Luc: it reads the Luc as they leave it. When an Official Luc updates,
+  any active layer of Lumeri's (`agent.<luc id>`) is deterministically rebased
+  at the start of the creator's next turn before the first model call (with
+  zero extra model calls), and one English summary paragraph is provided once in
+  that turn's context ([agent-layers.md](agent-layers.md)).
 - A capability runs with the Host APIs and permissions its package was granted.
   Discovering or describing it grants nothing.
 

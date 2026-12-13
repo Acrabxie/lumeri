@@ -307,7 +307,8 @@
       "status": "luc",
       "end_state": "official-only",
       "interfaces": [
-        "iface:luc.cli/v1"
+        "iface:luc.cli/v1",
+        "iface:luc.pkg/v1"
       ]
     },
     {

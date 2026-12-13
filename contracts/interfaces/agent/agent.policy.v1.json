@@ -52,11 +52,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:118-193",
-        "lumeri_runtime/luc_agent.py:132-194",
-        "lumeri_runtime/official_luc.py:975-1012"
-      ],
+      "evidence": [],
       "notes": "Optional fields merge onto ORIGINAL_POLICY; bool is never an integer. Rejects any unknown key (including an adjustable result cap), non-English or >400-byte guidance_preamble, and hiding every available capability. Unknown capability ids in tools.hide are ignored and reported in ignored_hide."
     }
   ],
@@ -109,9 +105,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/worker.py:8215-8246"
-      ],
+      "evidence": [],
       "notes": "Once per Session in a start: when the policy file broke at run time (gate run), or when its Luc was left off after three breaks (gate load)."
     }
   ],
@@ -120,66 +114,54 @@
       "name": "window_min",
       "value": 20,
       "unit": "messages",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:79"
-      ]
+      "evidence": []
     },
     {
       "name": "window_max",
       "value": 80,
       "unit": "messages",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:80"
-      ]
+      "evidence": []
     },
     {
       "name": "repeat_min",
       "value": 2,
       "unit": "identical calls",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:81"
-      ]
+      "evidence": []
     },
     {
       "name": "repeat_max",
       "value": 3,
       "unit": "identical calls",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:82"
-      ]
+      "evidence": []
     },
     {
       "name": "guidance_max_bytes",
       "value": 400,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:83"
-      ]
+      "evidence": []
     },
     {
       "name": "result_prefix_chars",
       "value": 6000,
       "unit": "characters; fixed, not a policy field",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:43"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "original-constants",
       "text": "Without a policy layer, the original window is 80 messages and the identical-call stop is 3.",
-      "test": "tests/test_luc_originals_pinned.py::test_a_real_worker_pins_lumeris_prompt_window_opener_and_tools"
+      "test": null
     },
     {
       "id": "fixed-result-cap",
       "text": "No policy may adjust the 6000-character tool-result prefix cap.",
-      "test": "tests/test_luc_agent_policy.py::test_policy_validation_and_unknown_hide_reporting"
+      "test": null
     },
     {
       "id": "unknown-hidden-id-reported",
       "text": "A capability id in tools.hide that no loaded Luc provides is ignored and reported, never a reason to refuse the whole policy (Acrab, 2026-10-24).",
-      "test": "tests/test_luc_agent_policy.py::test_policy_validation_and_unknown_hide_reporting"
+      "test": null
     }
   ],
   "failure": {
@@ -187,20 +169,13 @@
       "the policy file is missing, unreadable, modified after load, or outside the policy schema or bounds"
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_agent.py:132-194",
-      "lumeri_runtime/worker.py:8150-8213",
-      "lumeri_runtime/luc_interactions.py:114-138"
-    ],
+    "evidence": [],
     "notes": "A run-time break latches ORIGINAL_POLICY for the rest of the start, restores any capabilities withheld by policy, records luc.module_fell_back once per Session, and counts toward the 3-break circuit breaker (luc_breaker)."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_luc_agent_policy.py",
-      "tests/test_luc_originals_pinned.py::test_a_real_worker_pins_lumeris_prompt_window_opener_and_tools"
-    ],
-    "notes": "tests/test_luc_agent_policy.py exercises on/off/break for lumeri.agent.policy and guidance_preamble through a real Worker, including tools.hide propagation to luc_discover/luc_describe/luc_invoke/use_skill/skills_view and circuit-breaker trip."
+    "tests": [],
+    "notes": "test_luc_agent_policy.py (1.1 source) exercises on/off/break for lumeri.agent.policy and guidance_preamble through a real Worker, including tools.hide propagation to luc_discover/luc_describe/luc_invoke/use_skill/skills_view and circuit-breaker trip."
   },
   "known_deviations": [],
   "open_questions": [],

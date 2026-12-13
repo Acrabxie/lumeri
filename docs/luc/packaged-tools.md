@@ -9,7 +9,7 @@ sat in the Runtime (`lumeri.tool/v1`, `native_tool`). The Runtime therefore
 held every tool, and "moving a capability into a Luc" moved only its label.
 
 With `lumeri.tool/v2` the package carries the code. The fourteen Video tools
-now live in three packages, with a fourth for roughcut, and `lumeri_runtime/agent_tools.py` holds none:
+now live in three packages, with a fourth for roughcut, and `agent_tools.py` (1.1 source) holds none:
 
 | Package | File | Tools |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ A tool may be one sandboxed engine run instead of a `run` function:
 TOOLS = {"roughcut_media": {"parameters": ..., "job": fn(arguments) -> job, "edits": {...}}}
 ```
 
-`job` returns a description (`lumeri_runtime/engine_jobs.py`): the governed
+`job` returns a description (`engine_jobs.py`, 1.1 source): the governed
 capability and sandbox profile it runs as, the engine subcommand, the asset
 and the kinds of asset it takes, what it needs from the machine by name
 (`ffmpeg`, `transcriber`), a `request(staged)` that writes the engine's input,
@@ -94,7 +94,7 @@ asset, and only for a tool whose `edits` name `asset.presence`. Without a
 manifest, `finish` is given what the engine printed.
 
 Jobs moved: roughcut (`lumeri.roughcut` 0.1.0) and captions
-(`lumeri.captions` 0.1.0; `lumeri_runtime/captions.py` is gone — styles, the
+(`lumeri.captions` 0.1.0; `captions.py` (1.1 source) is gone — styles, the
 cue and look rules and the encoder choice are the package's).
 
 A job may read several assets (`sources`, at most sixteen) and may ask the
@@ -103,7 +103,7 @@ capability, and a `then(answer)` that settles the file the run produces and
 what the run is asked, or refuses in the engine's words with the options it
 has). `check(staged)` is the package's own look at what was staged. A run that
 finishes saying `produced: False` lands nothing. Media edits moved this way:
-`lumeri.media-edit` 0.1.0, fourteen operations; `lumeri_runtime/media_edit.py`
+`lumeri.media-edit` 0.1.0, fourteen operations; `media_edit.py` (1.1 source)
 is gone. How long the engine may take stays the Runtime's (`timeout_sec` in
 what the package is handed).
 
@@ -116,10 +116,10 @@ A read-only tool may put one question to the engine inside its sandbox with
 `project.read`). Nothing is staged and nothing is written. Speech moved this
 way, as two packages because a package either reads or writes:
 `lumeri.speech` 0.1.0 (narrate, a job) and `lumeri.voices` 0.1.0 (the voices
-this machine has, a question). `lumeri_runtime/speech.py` is gone.
+this machine has, a question). `speech.py` (1.1 source) is gone.
 Craft questions moved the same way: `lumeri.craft` 0.1.0 asks the five craft
 libraries that answer (grade, camera, compose, rhythm, edit);
-`lumeri_runtime/craft.py` is gone.
+`craft.py` (1.1 source) is gone.
 
 A job may be handed what the Project holds (`reads: ("timeline",)`) and name
 the assets it reads from that (`sources` as a function of what was read, at
@@ -127,7 +127,7 @@ most 2048). What it produces may then be a file that describes an edit
 (`application/json`, `application/zip`) as well as media. Interchange export
 moved this way: `lumeri.interchange` 0.1.0. What the Runtime kept is staging a
 timeline's footage for its own exports and renders
-(`lumeri_runtime/timeline_assets.py`, formerly `interchange.py`).
+(`timeline_assets.py` (1.1 source), formerly `interchange.py`).
 
 ## Documents
 
@@ -138,7 +138,7 @@ own, instead of a `run` function or a job:
 TOOLS = {"set_delivery": {"parameters": <the operation>, "document": {...}, "edits": {...}}}
 ```
 
-The description (`lumeri_runtime/document_tools.py`) carries the rules: a
+The description (`document_tools.py`, 1.1 source) carries the rules: a
 `label`, the governed `capability` the write runs as, `default()`,
 `validate(patch)` and a pure `apply(document, patch, context)`. Optional:
 `reads` (other documents its rules are shown, by label), `beside(document,
@@ -160,7 +160,7 @@ a write that did not happen, with no reason.
 Documents moved: the delivery contract and the judging of a delivered file
 against it (`lumeri.delivery` 0.1.0; the Runtime kept the probe of the file in
 its sandbox, `delivery_probe.py`), and the design document (`lumeri.design`
-0.1.0, which is shown the delivery contract; `lumeri_runtime/design.py` is
+0.1.0, which is shown the delivery contract; `design.py` (1.1 source) is
 gone).
 
 A document may be kept as a section of the Project document and move another
@@ -170,7 +170,7 @@ timeline and hands back the storyboard and, when shots are laid down, which
 clips the timeline holds. What a clip may be, the order of clips and the
 timeline's length are still applied by the Runtime (`timeline.with_clips`); a
 clip that was already there keeps every field it came with.
-`lumeri_runtime/shotlist.py` is gone; reading the storyboard does not need the
+`shotlist.py` (1.1 source) is gone; reading the storyboard does not need the
 package.
 
 The notes on footage moved too: `lumeri.annotations` 0.1.0 (`media.notes`,
@@ -179,7 +179,7 @@ and work with the package off (`library_search.NOTES_DOCUMENT`); every write
 goes through the package, including the notes an engine job leaves beside its
 asset and the library Panel's decisions. A job that would leave notes is
 refused before the engine starts when the package is off.
-`lumeri_runtime/annotations.py` is gone.
+`annotations.py` (1.1 source) is gone.
 
 A `run` tool may read the notes beside an asset (`host.asset_notes`) and ask
 for one to be written (`host.note_asset`, Host API `notes.edit`, editable
@@ -206,7 +206,7 @@ that turn, never the newest, and leaves a line saying so
 (`model_ingress._fitted_window`).
 
 First job moved: roughcut, now the `lumeri.roughcut` Official Luc 0.1.0.
-`lumeri_runtime/roughcut.py` is gone; what the Runtime kept is where whisper
+`roughcut.py` (1.1 source) is gone; what the Runtime kept is where whisper
 is on this machine (`transcriber.py`) and 1.0's panel routes around a triage
 (`legacy_roughcut.py`).
 
@@ -251,7 +251,7 @@ settings do: the `[luc]` table of `~/.lumeri/config.toml`.
   state it already has, so the table is the whole list. A line that is there
   is never rewritten, and nothing outside the table is touched: comments,
   order and the other tables stay as the person (or the CLI, or the 1.0
-  server) left them. `lumeri/local_config.py` keeps the table verbatim when it
+  server) left them. `local_config.py` (1.1 source) keeps the table verbatim when it
   rewrites the file.
 - **A config the Runtime cannot safely add to is left alone**: not valid TOML,
   a link, larger than the 64 KB the App reads, or a `luc` that is not a
@@ -268,7 +268,7 @@ settings do: the `[luc]` table of `~/.lumeri/config.toml`.
   is read, that folder is not read either.
 
 The Runtime reads the file when its launcher names it in
-`LUMERI_LOCAL_CONFIG_PATH` (`lumeri_runtime/luc_config.py`), or defaults to
+`LUMERI_LOCAL_CONFIG_PATH` (`luc_config.py`, 1.1 source), or defaults to
 `~/.lumeri/config.toml` when a Gateway serves a real signed-in person without a
 launcher naming anything (`name_default`). A launcher that set the variable,
 even to nothing, has had its say; an isolated rig or loopback test keeps to the
@@ -317,7 +317,7 @@ channel sequence 2. Between the two the server's own Luc code had to move to
 - A job asked for by the Agent runs with the same actor as a direct request,
   as packaged timeline edits already do.
 
-Tests: `tests/test_luc_packaged_tools.py`, `tests/test_luc_engine_jobs.py`,
-`tests/test_runtime_roughcut.py` and `tests/test_runtime_captions.py` (the
+Tests: `test_luc_packaged_tools.py` (1.1 source), `test_luc_engine_jobs.py` (1.1 source),
+`test_runtime_roughcut.py` (1.1 source) and `test_runtime_captions.py` (1.1 source) (the
 real sandbox),
-`tests/test_official_luc_timeline_editor.py`, `tests/test_official_luc_media.py`.
+`test_official_luc_timeline_editor.py` (1.1 source), `test_official_luc_media.py` (1.1 source).

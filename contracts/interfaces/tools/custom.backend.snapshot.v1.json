@@ -14,7 +14,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "Backend definitions and proven context/dispatcher ports are registered by trusted Host code. A creator's layer on the Official package may add a sandboxed program (luc_tool_program) that answers for the capability while keeping its pinned backend_id, input/output schemas and authority.",
-    "decided": "Acrab, 2026-10-24; sandboxed program replacement wired via luc_tool_program (lumeri_runtime/luc_custom.py:364-400, lumeri_runtime/luc_interface_gate.py:35-44)"
+    "decided": "Acrab, 2026-10-24; sandboxed program replacement wired via luc_tool_program (luc_custom.py (1.1 source), luc_interface_gate.py (1.1 source))"
   },
   "reach": {
     "permissions": [
@@ -79,11 +79,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:306-358",
-        "lumeri_runtime/luc_custom.py:364-400",
-        "lumeri_runtime/luc_custom.py:677-705"
-      ],
+      "evidence": [],
       "notes": "No timeout is enforced on the synchronous read plan. Retrying reads the expected target revision again; no result cache is maintained. The caller supplies target and expected_project_revision, never account/session binding. Runtime Host codes may propagate from the dispatcher. The module is off by default and has no executable availability until proven Host ports are bound."
     }
   ],
@@ -93,41 +89,32 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters before the model result is clipped; the cut notice is appended",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:43",
-        "lumeri_runtime/agent_turn.py:547-554"
-      ]
+      "evidence": []
     },
     {
       "name": "json_depth",
       "value": 16,
       "unit": "nesting levels",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:56-74"
-      ]
+      "evidence": []
     },
     {
       "name": "json_items",
       "value": 128,
       "unit": "members per object or array",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:56-74"
-      ]
+      "evidence": []
     },
     {
       "name": "backend_steps",
       "value": 16,
       "unit": "Host API steps",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:197-198"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "bound-read",
       "text": "The snapshot plan dispatches the exact registered project.read payload under a proven Host binding; a supplied foreign project_id is refused.",
-      "test": "tests/test_official_luc_custom.py::CustomTests::test_registered_read_plan_uses_core_host_payload"
+      "test": null
     }
   ],
   "failure": {
@@ -137,30 +124,19 @@
       "An input, result or Host context fails validation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_custom.py:306-315",
-      "lumeri_runtime/luc_custom.py:394-400",
-      "lumeri_runtime/luc_tool_program.py:294-348"
-    ],
+    "evidence": [],
     "notes": "When a layer's program breaks, the adapter records the break in LucBreaker and falls back to the Official custom-backend implementation for the rest of the start."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_official_luc_custom.py",
-      "tests/test_luc_tool_program.py"
-    ],
+    "tests": [],
     "notes": "Verified across Official adapter tests and sandboxed program on/off/break replacement tests."
   },
   "known_deviations": [
     {
       "text": "The adapter can load with unbound Host ports and truthfully describe runtime_bound=false. Such a loaded capability cannot execute: it raises E_LUC_CUSTOM_RUNTIME. Enabling the Official package alone is not availability.",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:322-329",
-        "lumeri_runtime/luc_custom.py:391-400",
-        "lumeri_runtime/luc_custom.py:701-705"
-      ],
-      "test": "tests/test_official_luc_custom.py::CustomTests::test_unbound_actual_runtime_is_explicitly_blocked"
+      "evidence": [],
+      "test": null
     }
   ],
   "open_questions": [

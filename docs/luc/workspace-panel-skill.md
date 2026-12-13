@@ -11,7 +11,7 @@ Lumeri's own can be one. What such a Luc may declare, and what stays Lumeri's
 own, is in [permissions.md](permissions.md).
 
 Three protocols carry this. Each Luc names its protocol in `host.protocols`, and
-only the Host's adapter for that protocol reads it (`lumeri_runtime/luc_workspace.py`).
+only the Host's adapter for that protocol reads it (`luc_workspace.py`, 1.1 source).
 A package cannot register an adapter or widen what one accepts.
 
 | Protocol | Adapter | What it is |
@@ -71,6 +71,11 @@ creator arranges modules or shows or hides one, that choice stands.
 The catalog keeps `"protocol": "lumeri.workspace/v1"`: its module list has the
 same shape under either protocol.
 
+The capability may also name an `appearance`: a stylesheet and a table of the
+editor's words under `appearance/`, which the editor lays over its own. Lumeri's
+agent changes the editor's look this way ([agent-layers.md](agent-layers.md),
+"The editor's look").
+
 ### The editor page (Stage B, decided 2026-10-04)
 
 A v2 framework also carries the editor page:
@@ -91,7 +96,7 @@ Build metadata does not change version precedence; among builds of one version
 the one installed last counts as newest. Capability descriptors write the `+`
 as `_` (descriptor versions are portable identifiers).
 
-Who gets which page (`lumeri_runtime/luc_frontend.py`, `frontends.py`, `gateway.py`):
+Who gets which page (`luc_frontend.py` (1.1 source), `frontends.py`, `gateway.py`):
 
 - Only the Official `lumeri.workspace` ever supplies the page: from the stored
   channel when it verifies, otherwise from the bundled set. Creator Lucs and
@@ -244,7 +249,7 @@ These map errors to HTTP statuses as follows:
 | `E_LUC_API_UNDECLARED`, `E_LUC_API_PERMISSION`, `E_LUC_API_UNAVAILABLE`, `E_LUC_EDIT_BOUNDARY` | 403 |
 | any other Luc refusal | 400 |
 
-The editor side is `static/v3/luc-panel-host.js`. It does the following:
+The editor side is `luc-panel-host.js` (1.1 source). It does the following:
 
 - validates every message from the frame;
 - caps a Panel at 8 bridge calls in flight;
@@ -265,6 +270,11 @@ A Panel hears only the events its manifest declares:
 | `panel.resized` | `{width, height}` | Once after `init`, then at most every 100 ms while its box changes, in whole CSS pixels |
 | `tasks.changed` | `{}` | Work started or ended, and every 5 s while the tasks module is shown; sent instead of `project.changed` to it. The Panel needs no timer of its own |
 | `selection.changed` | `{selection}` | The selected timeline clip changed: a `timeline_clip` ref, or `null` |
+
+A Panel that throws, or rejects a promise unhandled, while it starts (before
+`init` and five seconds after) is reported to the editor once, which may take
+back a change Lumeri's agent just made to it ([agent-layers.md](agent-layers.md),
+"A Panel that faults").
 
 Without pointer drag the Panel can still add context through
 `call("workspace.context", ref)`. The Official outline Panel does this on

@@ -1,25 +1,27 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:timeline.document/v1",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "area": "data",
   "title": "Timeline document and patch vocabulary",
-  "summary": "The Video Project timeline at rest and its pure editing vocabulary. Fifteen operations are validated before the storage broker runs. History lives beside timeline, not inside it. Runtime HTTP revision checks and execution receipts surround this Python seam.",
+  "summary": "The Video Project timeline at rest and its pure editing vocabulary. Fifteen operations are validated before the storage broker runs. History lives beside timeline, not inside it. Runtime HTTP revision checks and execution receipts surround this Python seam. A reviewed Luc's program may answer each edit in place of apply_patch (lumeri.module.program/v1); undo and redo stay Lumeri's.",
   "carrier": {
     "kind": "file",
     "surface": "document.json#/timeline; Python lumeri_runtime.timeline:validate_patch,apply_patch,bind_timeline_patch",
-    "notes": "File describes data at rest; the listed patch operations are Python calls at the named seams, not file-system RPCs. JSON Schema cannot express source-range arithmetic, adjacency, finite Python numbers or exact six-place rounding; the operation notes and invariants supply those rules. Gate execution_id is execution_ plus the first 32 hex characters of SHA-256 over canonical product/account/session/root-turn/turn/capability/resource-scope data. Scope includes project_revision and authorization context. A proven-not-started step terminalizes RELEASED; the identical request replays its failed outcome, rather than running again."
+    "notes": "File describes data at rest; the listed patch operations are Python calls at the named seams, not file-system RPCs. JSON Schema cannot express source-range arithmetic, adjacency, finite Python numbers or exact six-place rounding; the operation notes and invariants supply those rules. Gate execution_id is execution_ plus the first 32 hex characters of SHA-256 over canonical product/account/session/root-turn/turn/capability/resource-scope data. Scope includes project_revision and authorization context. A proven-not-started step terminalizes RELEASED; the identical request replays its failed outcome, rather than running again. Original: lumeri_runtime.timeline:apply_patch. Replacement, for the edits (every operation but undo and redo): a lumeri.module.program/v1 capability with module lumeri.timeline.document naming an executable file of its Luc, which runs in the agent loop's sandbox (luc_sandbox), one process per edit, inside the Project's mutation lease, and answers one tool-program call {\"v\": 1, \"kind\": \"call\", \"tool\": <op>, \"arguments\": {timeline, patch}} with {\"v\": 1, \"kind\": \"result\", \"model\": <the timeline the edit leaves>} or refuses it with {\"v\": 1, \"kind\": \"refused\", \"code\": \"timeline_patch_invalid\", \"message\"}. validate_patch checks the patch first; the Runtime keeps the rest of the document and pushes the step back itself (timeline.with_edit) (luc_module_program.edit_timeline, bind_timeline_patch program, WorkerApplication._timeline_program)."
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "Holds Project integrity or trusted execution authority; replacing it requires Lumeri control.",
-    "decided": "today's code: lumeri_runtime/timeline.py:834-860"
+    "class": "reviewed",
+    "why": "It holds the creator's work, class 2: replaced only whole, with Lumeri's review; no layer lies on it, so nothing patches part of it and loses work. A replacement is code: one executable file of a Luc that holds module.replace, which Lumeri's review of its exact bytes grants. It runs only on a machine with a sandbox (macOS today), reads only the timeline and the patch, writes nothing, and its answer is held to the timeline Lumeri stores (docs/luc/module-programs.md).",
+    "decided": "Acrab 2026-12-05: class 2, docs/luc/interfaces.md rule 6 (was lumeri-only); replaced whole by a reviewed Luc, docs/luc/module-programs.md"
   },
   "reach": {
-    "permissions": [],
+    "permissions": [
+      "module.replace"
+    ],
     "host_apis": [],
     "editable": "none",
-    "notes": "Trusted Runtime seam, not an additional grant to a creator Luc."
+    "notes": "The program reads only its request line: the timeline as stored and the validated patch. It holds no credential, file, socket or Host API; the Runtime reads and writes the Project, checks the answer and keeps the history."
   },
   "operations": [
     {
@@ -38,9 +40,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:225-257"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
     },
     {
@@ -78,9 +78,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:762-787"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
     },
     {
@@ -111,12 +109,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:371-386",
-        "lumeri_runtime/timeline.py:871-883",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Insert one unique clip on an existing track, replacing its track and start with track_id and at. at defaults to zero. ripple defaults false and pushes clips at/after the insertion on that track. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -147,12 +140,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:387-394",
-        "lumeri_runtime/timeline.py:884-893",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Delete an existing clip. With ripple, close its duration on its former track. A missing clip is refused rather than a silent no-op. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -183,12 +171,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:395-404",
-        "lumeri_runtime/timeline.py:894-918",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Move an existing clip to an existing track; start defaults zero. Ripple closes the source gap only; it does not push apart the destination. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -219,12 +202,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:405-418",
-        "lumeri_runtime/timeline.py:1080-1099",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Only video, image, audio and lottie can be trimmed. source_out must exceed source_in; duration becomes their difference. Ripple shifts following clips by the duration difference. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -255,12 +233,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:419-430",
-        "lumeri_runtime/timeline.py:961-973",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. One gesture changes both start and source_in, keeping source_out and recomputing duration. Refuse non-trimmable kinds and an in-point at/after source_out. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -291,12 +264,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:431-441",
-        "lumeri_runtime/timeline.py:919-960",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Cut strictly inside an existing clip at timeline time at; the caller supplies a fresh new_clip_id. Preserve extras, move transition_after to the tail, and give text halves independent zero-based source ranges. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -327,12 +295,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:491-507",
-        "lumeri_runtime/timeline.py:1032-1054",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Change start and/or duration. Only image, text and lottie can receive a duration; that resets source_in to zero and source_out to duration. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -363,12 +326,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:442-460",
-        "lumeri_runtime/timeline.py:974-990",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Merge a non-empty effect map; null deletes a key. Preserve other stored keys, even legacy keys the new patch vocabulary refuses. Normalize rotation and round numbers to six decimals. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -399,12 +357,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:461-486",
-        "lumeri_runtime/timeline.py:991-1031",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. cut clears transition_after and ignores duration. Others default to 0.5 seconds, require positive duration, an adjacent following clip on the same track within 0.001 seconds and duration no longer than either clip plus tolerance. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -435,12 +388,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:508-514",
-        "lumeri_runtime/timeline.py:1055-1063",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Refuse duplicate id or a 65th track. Missing/null index becomes the list length. Defaults are empty name, unlocked, unmuted and no duck target. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -471,12 +419,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:515-541",
-        "lumeri_runtime/timeline.py:1064-1070",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Change only name, locked, muted and duck_under on an existing track. It cannot change id or kind. The map must change at least one field. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -507,12 +450,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:542-548",
-        "lumeri_runtime/timeline.py:1071-1077",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Refuse duplicate id or a 1025th marker. Default moment zero, kind note and empty label. New markers use time even if the input uses at. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -543,12 +481,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:549-572",
-        "lumeri_runtime/timeline.py:1078-1079",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Set one or more format fields without moving clips. fps is rounded to three decimals then checked within 1..240; width/height are integers 16..16384. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate."
     },
     {
@@ -579,12 +512,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:487-490",
-        "lumeri_runtime/timeline.py:842-860",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Restore the newest undo snapshot and push the current timeline onto redo. Refuse an empty stack. This is a fresh durable revision, not a decrement. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate. HTTP checks current history before replay; a retry after consuming the last entry can return nothing_to_undo."
     },
     {
@@ -615,167 +543,224 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/timeline.py:487-490",
-        "lumeri_runtime/timeline.py:842-860",
-        "lumeri_runtime/timeline.py:1201-1237",
-        "lumeri_runtime/projects.py:282-315"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Restore the newest redo snapshot and push the current timeline onto undo. Refuse an empty stack. A fresh non-history edit clears redo. validate_patch then apply_patch is pure and does not itself write or advance revisions. Through bind_timeline_patch the Gate uses execution_id for replay; durable success advances revision by one. The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate. HTTP checks current history before replay; a retry after consuming the last entry can return nothing_to_redo."
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "luc.module_fell_back",
+      "payload": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "const": "lumeri.timeline.document"
+          },
+          "layer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "gate": {
+            "enum": [
+              "run",
+              "load"
+            ]
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "layer",
+          "gate",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "evidence": [],
+      "notes": "Once per Session in a start, to the turn the edit names: when the program broke (gate run), or when its Luc was left off for the module after three breaks (gate load). Codes: E_LUC_MODULE_START, E_LUC_MODULE_EXIT, E_LUC_MODULE_PROTOCOL, E_LUC_MODULE_RESULT, E_LUC_MODULE_LIMIT, E_LUC_MODULE_DEADLINE, E_LUC_MODULE_CHANGED, E_LUC_SANDBOX."
+    }
+  ],
   "bounds": [
     {
       "name": "new_clip_fields",
       "value": 64,
       "unit": "fields per normalized clip",
-      "evidence": [
-        "lumeri_runtime/timeline.py:194-199"
-      ]
+      "evidence": []
     },
     {
       "name": "insert_clip_limit",
       "value": 4096,
       "unit": "clips checked by insert_clip and with_clips",
-      "evidence": [
-        "lumeri_runtime/timeline.py:194-199"
-      ]
+      "evidence": []
     },
     {
       "name": "add_track_limit",
       "value": 64,
       "unit": "tracks",
-      "evidence": [
-        "lumeri_runtime/timeline.py:194-199"
-      ]
+      "evidence": []
     },
     {
       "name": "add_marker_limit",
       "value": 1024,
       "unit": "markers",
-      "evidence": [
-        "lumeri_runtime/timeline.py:194-199"
-      ]
+      "evidence": []
     },
     {
       "name": "seconds",
       "value": 86400,
       "unit": "seconds per validated time value",
-      "evidence": [
-        "lumeri_runtime/timeline.py:198-199"
-      ]
+      "evidence": []
     },
     {
       "name": "history_steps",
       "value": 10,
       "unit": "snapshots per stack",
-      "evidence": [
-        "lumeri_runtime/timeline.py:214-216"
-      ]
+      "evidence": []
     },
     {
       "name": "history_byte_target",
       "value": 1048576,
       "unit": "canonical bytes per stack, except a single oversized snapshot",
-      "evidence": [
-        "lumeri_runtime/timeline.py:790-796"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "pure-patches",
       "text": "Applying the same validated patch to the same document yields the same result and leaves the input untouched.",
-      "test": "tests/test_runtime_timeline_patch.py::test_apply_patch_is_pure_and_deterministic"
+      "test": null
     },
     {
       "id": "revision-and-replay",
       "text": "A successful governed patch advances the Project revision. An identical insert request replays without a second edit; undo/redo have a pre-gate availability limitation recorded below.",
-      "test": "tests/test_runtime_timeline_patch.py::test_exact_retry_replays_without_applying_the_patch_twice"
+      "test": null
     },
     {
       "id": "stale-refused",
       "text": "A fresh request naming a stale Project revision is refused with HTTP 409 before the Project changes.",
-      "test": "tests/test_runtime_timeline_patch.py::test_a_stale_revision_is_refused_before_the_project_changes"
+      "test": null
     },
     {
       "id": "undo-restores",
       "text": "Undo restores the previous timeline bytes for every non-history operation.",
-      "test": "tests/test_runtime_timeline_patch.py::test_undo_puts_the_timeline_back_exactly_as_it_was"
+      "test": null
     },
     {
       "id": "released-replay",
       "text": "For governed calls, a definitive no-side-effect failure is RELEASED and the identical execution identity replays that failure. A new attempt must not be disguised as a retry.",
       "test": null
+    },
+    {
+      "id": "a-timeline-lumeri-stores",
+      "text": "A program's answer is a timeline Lumeri stores: plain JSON, each track, clip and marker in apply_patch's stored form, within the bounds, ids unique, each clip on one of its tracks, in Lumeri's order, the duration its clips make, and the settings unchanged but those set_timeline_format sets to the patch's; anything else is a break and apply_patch answers the same edit.",
+      "test": null
+    },
+    {
+      "id": "lumeris-own-answer-passes",
+      "text": "A program that answers every edit as apply_patch would leaves the same document bytes.",
+      "test": null
+    },
+    {
+      "id": "history-stays-lumeris",
+      "text": "The step back of a program's edit is pushed by the Runtime; undo and redo restore what the history kept and are never asked of a program.",
+      "test": null
+    },
+    {
+      "id": "refusal-is-the-originals",
+      "text": "A program's timeline_patch_invalid refuses the edit as apply_patch's own error would, and is no break.",
+      "test": null
+    },
+    {
+      "id": "original-for-the-rest-of-the-start",
+      "text": "A program that breaks hands the same edit to apply_patch, and every edit for the rest of the start; the turn the edit names hears it once.",
+      "test": null
+    },
+    {
+      "id": "too-large-is-no-break",
+      "text": "A timeline too large to send in one request line is apply_patch's to edit, and no break.",
+      "test": null
+    },
+    {
+      "id": "no-new-overlap",
+      "text": "move_clip and set_clip_time refuse a place that would lay the clip over another on its track, as 1.0 does. A program's answer that adds an overlap is a break.",
+      "test": null
+    },
+    {
+      "id": "transitions-follow-the-cut",
+      "text": "An edit that parts two clips, or leaves either shorter than the transition between them, clears that transition. A program's answer keeps no transition the original would have cleared.",
+      "test": null
     }
   ],
   "failure": {
     "break": [
-      "An unhandled exception, invalid output, or failed declared artifact check."
+      "the program cannot be placed, or its bytes are not the ones its Luc loaded with",
+      "it does not start, ends, or answers late (ACTION_DEADLINE_SECONDS), or with more than a line",
+      "its answer is not one JSON object {\"v\": 1, \"kind\": \"result\", \"model\": {...}} or a refusal with code timeline_patch_invalid and a message of at most 2000 characters",
+      "its timeline is not one Lumeri stores (the invariant a-timeline-lumeri-stores)"
     ],
-    "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/timeline.py:834-860",
-      "lumeri_runtime/execution.py:3062-3089",
-      "lumeri_runtime/execution.py:1771-1819",
-      "lumeri_runtime/worker.py:7345-7356"
-    ],
-    "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
+    "fallback": "original",
+    "evidence": [],
+    "notes": "apply_patch answers the same edit at once, and every edit for the rest of the start (luc_interactions.note_module_break); three breaks of the same bytes leave the Luc off for the module at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.timeline.document). Without a program, a semantic failure of apply_patch still fails the execution and nothing is written (timeline.py:834-860, execution.py, worker.py)."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_runtime_timeline_patch.py"
-    ],
-    "notes": "Existing tests cover original edits, compatibility, revision refusal and exact replay; replacement execution and contract output validation are not wired."
+    "tests": [],
+    "notes": "test_runtime_timeline_patch.py (1.1 source) covers original edits, compatibility, revision refusal and exact replay. test_luc_module_program.py (1.1 source) holds the check of a program's timeline for every edit, the refusal and each way of breaking handing the same edit to apply_patch, and, with real compiled programs in the sandbox and on a real Worker: an edit the program answers, undo and redo staying Lumeri's, a refusal failing the edit, a deadline, and a break heard once with apply_patch for the rest of the start."
   },
   "known_deviations": [
     {
-      "text": "The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate.",
-      "evidence": [
-        "lumeri_runtime/projects.py:282-309"
-      ],
+      "text": "The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. A program only works out the timeline; the write is the same broker's either way.",
+      "evidence": [],
       "test": null
     },
     {
       "text": "upsert_asset, segment_edit, duplicate_clip and remove_track are explicitly unported and refused. A replacement must not silently add them to this major.",
-      "evidence": [
-        "lumeri_runtime/timeline.py:107-121",
-        "lumeri_runtime/timeline.py:364-370"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The history byte target is not an absolute maximum: one newest snapshot is retained even if it alone exceeds 1048576 bytes.",
-      "evidence": [
-        "lumeri_runtime/timeline.py:790-796"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Track locked and muted are stored settings; apply_patch does not use locked as a write authorization check. Split also does not check the 4096 insertion ceiling.",
-      "evidence": [
-        "lumeri_runtime/timeline.py:862-883",
-        "lumeri_runtime/timeline.py:919-960",
-        "lumeri_runtime/timeline.py:1064-1070"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The execution journal stores immutable effect results separately from Project persistence. It does not make the Project document, revision and client_op_id result record one atomic commit.",
-      "evidence": [
-        "lumeri_runtime/governance.py:3120-3174",
-        "lumeri_runtime/execution.py:2109-2158"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Undo/redo availability is checked before Gate replay lookup. After undo consumes the final undo snapshot, an identical retry can return nothing_to_undo rather than replaying its successful receipt; redo has the symmetric limitation.",
-      "evidence": [
-        "lumeri_runtime/worker.py:1491-1524",
-        "lumeri_runtime/worker.py:1525-1534"
-      ],
+      "evidence": [],
+      "test": null
+    },
+    {
+      "text": "A program runs inside the Project's mutation lease, so a slow one holds other writes to that Project for up to ACTION_DEADLINE_SECONDS before apply_patch answers.",
+      "evidence": [],
       "test": null
     }
   ],

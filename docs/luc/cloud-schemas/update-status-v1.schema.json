@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/update-status-v1.schema.json",
+  "title": "Luc Cloud Update Status v1",
+  "type": "object",
+  "required": ["update_format", "owner", "package_name", "pinned_version", "status", "attached_extension_source_hashes", "available_versions", "activation_changed"],
+  "properties": {
+    "update_format": {"const": "lumeri.luc.cloud.update-status/v1"},
+    "owner": {"type": "string"},
+    "package_name": {"type": "string"},
+    "pinned_version": {"type": "string"},
+    "status": {"enum": ["UP_TO_DATE", "UPDATE_AVAILABLE", "UPDATE_REQUIRES_EXTENSION_REBASE", "PINNED_VERSION_NOT_FOUND"]},
+    "attached_extension_source_hashes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+    "available_versions": {"type": "array", "items": {"type": "object"}},
+    "activation_changed": {"const": false}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,527 @@
+{
+  "format": "lumeri.interface/v1",
+  "id": "iface:lumenframe.bridge/v1",
+  "version": "1.0.0",
+  "area": "data",
+  "title": "LumenFrame Bridge: LF2 frames for LumenFrame and the editor",
+  "summary": "Host-side seam between the loaded LF2 renderer, LumenFrame and the editor: it stages the LF2 frames an LF composition samples for renders, exports, previews and the canvas editor, keeps the Host frame cache, carries the editor's renderer Host APIs to LF2, and decides what a canvas drag on an LF2 layer edits.",
+  "carrier": {
+    "kind": "python",
+    "seam": "lumeri_runtime.lumenframe_bridge:carriers,LumenFrameBridge,stage_canvas_sources,route_canvas_layers,canvas_scene_refusal,lumeri_runtime.lumenframe_sources:LumenFrameSources,prepare_lumenframe_timeline",
+    "notes": "Runtime code reached from the Worker: Panel calls through carriers (worker.py:6918-6919), LF renders through LumenFrameSources.prepare_lumenframe_sources (worker.py:2359-2410), Timeline exports through prepare_timeline (worker.py:4705-4716), and the editor preview route POST /sessions/{session_id}/lumenframe2/{kind}/frame through LumenFrameBridge (worker.py:10026-10043). Which frames a composition needs is LumenFrame's (lumenframe_plan, iface:lumenframe.core/v1); the Panel-facing contract of the renderer Host APIs is iface:editor.panel-bridge/v1. The canvas editor reaches it twice: GET /sessions/{session_id}/lumenframe/canvas stages the frame's LF2 scene frames for LumenFrame and routes each LF2 layer's drag (worker.py:5497-5641), and POST /sessions/{session_id}/lumenframe/op refuses a move of a layer whose scene owns its placement or opens that scene's adjustment (worker.py:5708-5728, worker.py:6041-6090). The canvas itself, which measures and draws the layer from those frames, is LumenFrame's (iface:engine.gemia/v1 lumen-canvas)."
+  },
+  "replaceability": {
+    "class": "lumeri-only",
+    "why": "It holds renderer.execute and the governed writes into the Project for LF2 scenes; front-end parts that use it are Official Panels and replaceable on their own contracts.",
+    "decided": "Acrab 2026-12-09, going ahead with the LumenFrame split map's section 6 recommendation 1: Bridge Host side stays in trusted host code, front-end parts are Official Luc"
+  },
+  "reach": {
+    "permissions": [],
+    "host_apis": [],
+    "editable": "none",
+    "notes": "Trusted Runtime seam, not an additional grant to a creator Luc."
+  },
+  "operations": [
+    {
+      "name": "carriers",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "additionalProperties": false,
+        "description": "The open Session; the account identity comes from the Worker request."
+      },
+      "output": {
+        "type": "object",
+        "description": "One carrier per renderer Host API in BRIDGE_APIS: renderer.scene.list, renderer.scene.read, renderer.scene.write, renderer.frame, renderer.timeline.insert, renderer.timeline.frame, renderer.timeline.export, renderer.position.request, renderer.position.preview, renderer.adjust.request."
+      },
+      "errors": [
+        "E_LUC_API_UNAVAILABLE",
+        "E_LUC_UNAVAILABLE",
+        "E_LUC_REVISION",
+        "E_LUC_SCENE",
+        "E_LUC_EDIT_BOUNDARY",
+        "E_LUC_TIMELINE",
+        "E_LUC_PREVIEW",
+        "E_LUC_DRAFT_STALE",
+        "E_LUC_POSITION",
+        "E_LUC_EXPORT"
+      ],
+      "deadline_ms": null,
+      "idempotency": "idempotency_key",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Scene writes, Timeline inserts and exports carry the caller's idempotency_key; reads and frames are natural. Each carrier's input, output and errors toward a Panel are those of the same-named operation in iface:editor.panel-bridge/v1."
+    },
+    {
+      "name": "prepare_lumenframe_sources",
+      "effect": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object"
+          },
+          "comp_doc": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          },
+          "sample_times": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "timeout": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "document",
+          "comp_doc",
+          "root",
+          "sample_times"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "lf2_sources: per referenced LF2 scene, its fps, revision and the staged frame files under root, as LumenFrame's render expects."
+      },
+      "errors": [
+        "E_LUC_UNAVAILABLE",
+        "E_LUC_SCENE",
+        "E_LUC_INPUT",
+        "E_LUC_RENDER_STOPPED",
+        "E_LUC_STATE"
+      ],
+      "deadline_ms": 600000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Renders and stages only the LF2 leaf frames comp_doc samples, inside the owning request's root, through the Host frame cache."
+    },
+    {
+      "name": "prepare_timeline",
+      "effect": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          },
+          "preview_time": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "max_long_edge": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document",
+          "root"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "A copy of the Timeline whose LF and LF2 clips carry the staged frames the export runner renders."
+      },
+      "errors": [
+        "E_LUC_UNAVAILABLE",
+        "E_LUC_INPUT",
+        "E_LUC_SCENE",
+        "E_LUC_RENDER_STOPPED"
+      ],
+      "deadline_ms": 600000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Called inside the governed export runner, never at Gate binding. With no LF2 renderer, prepare_lumenframe_timeline stages LF clips that hold no LF2 layer and refuses the rest."
+    },
+    {
+      "name": "POST /sessions/{session_id}/lumenframe2/{kind}/frame",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "description": "timeline: time and project_revision; interaction: interaction_id, draft_revision and optional frame_index."
+      },
+      "output": {
+        "type": "object",
+        "description": "One preview frame of the Timeline or of a position or parameter draft."
+      },
+      "errors": [
+        "E_LUC_REVISION",
+        "E_LUC_DRAFT_STALE",
+        "E_LUC_PREVIEW",
+        "E_LUC_UNAVAILABLE"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "kind is timeline or interaction. HTTP 409 for a stale revision or draft, 400 otherwise."
+    },
+    {
+      "name": "stage_canvas_sources",
+      "effect": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object"
+          },
+          "composition": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeout": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "document",
+          "composition",
+          "root",
+          "frame"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "lf2_sources for one canvas frame: every LF2 scene the composition names has an entry, with the staged frame files under root for the scenes shown at that frame and an empty frames map for the rest."
+      },
+      "errors": [
+        "E_LUC_UNAVAILABLE",
+        "E_LUC_SCENE",
+        "E_LUC_INPUT",
+        "E_LUC_RENDER_STOPPED",
+        "E_LUC_STATE"
+      ],
+      "deadline_ms": 60000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Samples one time, frame / fps, through prepare_lumenframe_sources and its Host frame cache. Each scene frame staged is the one the compositor samples: the layer's start snapped to a frame and any time_remap applied, so a frozen or ramped layer, or one inside a retimed composition, is staged where it shows (lumenframe_plan layer_content_frame). root is inside the canvas request's own scratch, which the engine is handed as its output root. The canvas reaches it through stage_canvas_frames."
+    },
+    {
+      "name": "stage_canvas_frames",
+      "effect": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object"
+          },
+          "composition": {
+            "type": "object"
+          },
+          "root": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "document",
+          "composition",
+          "root",
+          "frame"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "description": "A pair: the lf2_sources stage_canvas_sources staged and null, or null and the problem code (E_LF2_RENDER when a scene's script failed while drawn, else the Luc or reference error's code)."
+      },
+      "errors": [],
+      "deadline_ms": 60000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "A scene that cannot be drawn costs the canvas its LF2 layers, never the rest: the engine draws everything else, the LF2 layers are offered for no edit (lf2_frames_unavailable), and the answer is not cached."
+    },
+    {
+      "name": "canvas_render_revision",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "scenes": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "revision",
+          "scenes"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "string",
+        "description": "The revision a canvas picture is drawn at: the composition's revision alone when it names no LF2 scene, else that revision, a dot and a digest of its scenes' revisions."
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [
+        "static/v3/v3.js:9382-9389",
+        "static/v3/v3.js:7595-7599"
+      ],
+      "notes": "The canvas metadata carries it as render_revision, with .partial appended when some LF2 frames could not be drawn; the editor names its frame PNGs by it, so an LF2 scene edit, which leaves the composition's revision alone, is never served from the browser's cache. A frame request may name the composition revision, the render revision or the partial one; any other is E_REVISION_CONFLICT. The Gateway marks a frame immutable only when asked for by its render revision and drawn whole. Canvas edits still match the composition's own revision."
+    },
+    {
+      "name": "route_canvas_layers",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "canvas": {
+            "type": "object"
+          },
+          "composition": {
+            "type": "object"
+          },
+          "document": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "canvas",
+          "composition",
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "The canvas metadata with each LF2 layer's lf2 set to scene_id, bindings (role to exposed parameter) and drag: layer_transform, scene_parameters or null. A scene_parameters layer is answered with editable and transform_editable false and disabled_reason scene_parameters."
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [
+        "static/v3/v3.js:9589-9593"
+      ],
+      "notes": "Bindings follow lumenframe2.adjust's own default rule: a position x/y point, a numeric scale or a numeric rotation parameter. A locked layer, one not active at the frame, or one without staged frames gets no drag. Other layers pass through unchanged. The editor keeps a scene_parameters layer's selection box, the only place a press starts a canvas gesture, and hides its transform inputs. Decided by Acrab 2026-12-09, going ahead with the split map's section 6 recommendation 2."
+    },
+    {
+      "name": "canvas_scene_refusal",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "composition": {
+            "type": "object"
+          },
+          "document": {
+            "type": "object"
+          },
+          "edit": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "composition",
+          "document",
+          "edit"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why a set_transform may not move this layer, or null when it may."
+      },
+      "errors": [
+        "E_LF2_SCENE_PARAMETERS"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Asked before the engine sees the edit. The Worker answers a refusal with HTTP 409 E_LF2_SCENE_PARAMETERS, so the canvas and the scene never disagree about where the layer is."
+    },
+    {
+      "name": "LumenFrameBridge.canvas_adjust",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "composition": {
+            "type": "object"
+          },
+          "edit": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "adjust_scene"
+              },
+              "layer_id": {
+                "type": "string"
+              },
+              "frame": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "op",
+              "layer_id"
+            ]
+          },
+          "project_revision": {
+            "type": "integer"
+          },
+          "idempotency_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "composition",
+          "edit",
+          "project_revision",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "The lumenframe2.adjust request's answer with interaction_id and interaction when the interaction opened, plus layer_id, scene_id and bindings."
+      },
+      "errors": [
+        "E_NOT_FOUND",
+        "E_BAD_ARG",
+        "E_LAYER_LOCKED",
+        "E_LUC_UNAVAILABLE",
+        "E_LUC_REVISION",
+        "E_LUC_POSITION"
+      ],
+      "deadline_ms": null,
+      "idempotency": "idempotency_key",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Reached as the canvas op adjust_scene on POST /sessions/{session_id}/lumenframe/op. Opens lumenframe2.adjust for every bound parameter at the scene frame the layer shows at the canvas frame, placed as the compositor places it (start snapped to a frame, any time_remap applied); what the creator confirms is written by LF2's own scene write and the composition is left as it is. Refused with E_BAD_ARG for a scene with no placement parameters. The Worker answers E_NOT_FOUND 404, E_BAD_ARG 400, E_LUC_UNAVAILABLE 503 and the rest 409."
+    }
+  ],
+  "events": [],
+  "bounds": [
+    {
+      "name": "frame_cache_files",
+      "value": 256,
+      "unit": "files",
+      "evidence": []
+    },
+    {
+      "name": "staging_timeout",
+      "value": 600,
+      "unit": "seconds",
+      "evidence": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "frames-are-transient-and-the-project-is-unchanged",
+      "text": "Staging LF2 frames for a render writes PNGs only inside the owning request's root and leaves the Project document unchanged.",
+      "test": null
+    },
+    {
+      "id": "drafts-are-not-persisted",
+      "text": "A position or parameter preview follows the Luc draft without writing its parameters into the Project.",
+      "test": null
+    },
+    {
+      "id": "cache-rerenders-only-edited-scenes",
+      "text": "The Host frame cache serves unchanged LF2 scenes and renders again only a scene whose revision changed.",
+      "test": null
+    },
+    {
+      "id": "insert-is-atomic-and-replayable",
+      "text": "renderer.timeline.insert places one LF2 clip atomically, and a replay with the same idempotency_key adds nothing.",
+      "test": null
+    },
+    {
+      "id": "canvas-draws-lf2-layers-from-staged-frames",
+      "text": "The canvas measures and draws an LF2 layer from the scene frames staged for that frame; without them the layer has no bounds and is offered for no edit (lf2_frames_unavailable).",
+      "test": null
+    },
+    {
+      "id": "canvas-drag-follows-scene-bindings",
+      "text": "A drag on an LF2 layer moves the layer when its scene exposes no placement parameter, and opens the scene's adjustment, never moving the layer, when it exposes position, scale or rotation.",
+      "test": null
+    },
+    {
+      "id": "bound-scene-layer-is-never-moved",
+      "text": "A set_transform on a layer whose scene owns its placement is refused with E_LF2_SCENE_PARAMETERS before the engine sees it.",
+      "test": null
+    },
+    {
+      "id": "an-unrenderable-scene-costs-only-its-lf2-layers",
+      "text": "A scene that cannot be drawn for a canvas frame (its script throws, the renderer is gone, a reference is wrong) leaves the canvas without LF2 frames and with a problem code, never without the canvas.",
+      "test": null
+    },
+    {
+      "id": "canvas-picture-follows-scene-edits",
+      "text": "A canvas picture is named by its render revision, which changes when any LF2 scene the composition names changes, so a scene edit is never answered from a cached picture.",
+      "test": null
+    },
+    {
+      "id": "retimed-lf2-layers-are-staged-where-they-show",
+      "text": "The LF2 frame staged for a retimed layer, or for a layer inside a retimed composition, is the frame the compositor samples.",
+      "test": null
+    }
+  ],
+  "failure": {
+    "break": [
+      "The LF2 renderer is not loaded (E_LUC_UNAVAILABLE).",
+      "A referenced LF2 scene cannot be read (E_LUC_SCENE).",
+      "Staging is cancelled or exceeds its timeout (E_LUC_RENDER_STOPPED)."
+    ],
+    "fallback": "refuse",
+    "evidence": [],
+    "notes": "On the canvas, a refusal while staging, or a scene script that fails while drawn (E_LF2_RENDER), is not a refusal of the canvas: it is drawn without that frame's LF2 pixels, its LF2 layers are offered for no edit, the answer is not cached and its render revision is marked partial (worker.py:5523-5528, worker.py:5552-5568, worker.py:5647-5650)."
+  },
+  "conformance": {
+    "status": "partial",
+    "tests": [],
+    "notes": "Covers staging, the frame cache, previews, Timeline insert and the canvas editor's LF2 staging and drag routing; each renderer Host API's Panel-facing behaviour is proven under iface:editor.panel-bridge/v1."
+  },
+  "known_deviations": [],
+  "open_questions": []
+}

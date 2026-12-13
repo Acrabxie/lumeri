@@ -14,7 +14,7 @@ it, or as the machine has it:
 | `lumeri.encode.backend` | `iface:encode.backend/v1` | `ffmpeg` (an encode) |
 | `lumeri.lumen.canvas` | `iface:lumen.canvas/v1` | `lumeri-engine lumen-canvas` |
 | `lumeri.render.backend` | `iface:render.backend/v1` | `lumeri-engine quanta`, `lumeri-engine lumenframe` |
-| `lumeri.timeline.render` | `iface:timeline.render/v1` | `lumeri-engine timeline-render` |
+| `lumeri.timeline.render` | `iface:timeline.render/v1` | `lumeri-engine timeline-render`, `lumeri-engine timeline-frame` |
 | `lumeri.engine.gemia` | `iface:engine.gemia/v1` | `lumeri-engine`, for its other 13 subcommands |
 | `lumeri.transcriber.backend` | `iface:transcriber.backend/v1` | `whisper-cli`, inside the engine's roughcut |
 
@@ -76,6 +76,24 @@ module's own check:
 | `lumeri.media.thumbnails` | a JPEG (`thumb.jpg` starts with `FF D8 FF`) |
 | `lumeri.encode.backend` | an MP4 (`encoded.mp4` has `ftyp` at byte 4) |
 | `lumeri.transcriber.backend` | whisper's JSON (`cache/roughcut-whisper.json`): an object with a `transcription` list whose segments and words have their `text` and their `offsets` in milliseconds, starting before they end and ending at most a second after the sound it was handed (`cache/roughcut-audio.wav`), and whose words' `p` is a probability |
+
+And for one engine subcommand, an answer the engine itself could give,
+because the Runtime commits it to the Project:
+
+| subcommand | the program's answer must also be |
+| --- | --- |
+| `lumen-patch` (`lumeri.engine.gemia`) | `{"applied": true, "document": ...}` and nothing else, the document a composition the Runtime may commit, or the engine's refusal `{"applied": false, "error_code": "E_...", "error_message": ...}` with a message of at most 2000 characters |
+
+A composition the Runtime may commit is the format it already mirrors for
+the empty one: an object with a canvas of whole pixels and frames per second
+above zero, and a root composition; layers that are objects, each with an id
+no other layer has and a type; children that are lists of layers; times that
+are numbers, a duration never below zero and, below the root, a speed above
+zero; and a selection of layers it holds (`composition.check_composition`).
+Which layer types, effects and ops exist stays the engine's. The Runtime
+checks Lumeri's own engine's answer the same way before every commit: one
+that is not a composition is refused (`composition_invalid`) and nothing is
+written.
 
 ## A program the engine runs
 
@@ -140,7 +158,7 @@ nothing runs in its place.
 
 ## Held by
 
-`tests/test_luc_engine_programs.py`: the load gate refuses an engine program
+`test_luc_engine_programs.py` (1.1 source): the load gate refuses an engine program
 without the review, one for no such module or subcommand, two for one module,
 and one that asks for another permission; each run is the module's only when
 it is the module's file and subcommand, and every subcommand of the engine is
@@ -148,7 +166,10 @@ exactly one module's. With programs compiled for the machine and run in the
 media sandbox: a program answers in place of FFprobe from the same blob; each
 way of breaking hands the same request to FFprobe; a program cannot write the
 Project where FFprobe may; a thumbnail that is not a JPEG is a break; a stop
-is not a break. On a real Worker, the facts the library measures are the
+is not a break. A lumen-patch program's composition or refusal is its
+answer, and any other is a break the engine answers; on a real Worker
+such a break commits the engine's edit, and Lumeri's own engine answering
+what is not a composition writes nothing. On a real Worker, the facts the library measures are the
 program's, and a program that breaks is run once, said once, counted once,
 and FFprobe answers from then on. With a program compiled for the machine in
 whisper's place, run by the real engine in the transcription sandbox: a

@@ -119,10 +119,16 @@ The payload names:
 | `permissions` | What the review grants: `["agent.replace"]` |
 | `reviewed_at`, `valid_until` | When it was reviewed and its last day, at most 366 days later |
 
-- It is signed with the key that signs the Official set. The private half is
-  on Lumeri's server and nowhere else; a Runtime carries the public half.
+- It is signed with Lumeri's review key, its own since 2026-12-02 (key id
+  `b9021751508cd9e4`, `PINNED_REVIEW_KEYS`), not the key that signs the
+  Official set. The private half is on Lumeri's server and nowhere else; a
+  Runtime carries the public half.
 - A review signature is not a channel signature and a channel signature is
-  not a review: the two are signed over different prefixes.
+  not a review: different keys, and different prefixes.
+- A creator's layer on one of Lumeri's Lucs has a review of its own, the same
+  way (`lumeri.luc.layer-review/v1`, signed over its own prefix): it names the
+  layer's identity, the hash of its exact file and what it lies on, and grants
+  no permission. See [interfaces.md](interfaces.md), rule 6.
 - The Runtime checks the receipt at every start. Nothing about a review is
   remembered from the last start.
 - A changed file needs a new version number and a review of its own.
@@ -130,13 +136,17 @@ The payload names:
   files (`lumeri_runtime.luc_review.WITHDRAWN`) reaches a machine with its
   next Runtime.
 
-On the server (`lumeri_runtime/luc_cloud/official.py`):
+On the server (`official.py`, 1.1 source):
 
 - `POST /v1/luc/official/reviews`, signed in as an Official publisher, with
   `{"artifact": "<base64 .luc>", "permissions": ["agent.replace"], "valid_days": 90}`.
-  The server refuses Lumeri's own Lucs, Extensions, a file that asks for a
-  reserved permission, and a permission the file does not declare. It answers
-  the receipt and keeps a copy.
+  The server refuses Lumeri's own Lucs, a file that asks for a reserved
+  permission, and a permission the file does not declare. A layer on one of
+  Lumeri's Lucs is reviewed with `"permissions": []`; a layer on anyone
+  else's Luc is refused (it needs no review). It answers the receipt and keeps
+  a copy. A server without the review key (`review_key`) reviews nothing.
+- On the server itself, a signing script (1.1 source) signs the same receipt
+  without the Accounts service and prints only public values.
 - `GET /v1/luc/official/reviews/<artifact hash>` needs no sign-in. A receipt
   says nothing the file does not, so whoever has the file may fetch its
   receipt.
@@ -223,7 +233,7 @@ in `not_loaded`; other Lucs still load, and Lumeri's own agent answers.
 2026-10-07, source only:
 
 - The Runtime side, the server's signing and the command are written and
-  tested (`tests/test_luc_agent.py`, `tests/test_official_channel.py`). No
+  tested (`test_luc_agent.py` (1.1 source), `test_official_channel.py` (1.1 source)). No
   runtime pack carries them yet, and the live Accounts service has no review
   route yet. No review has been signed with the real key.
 - Not done: the editor does not yet show who is answering. The Session list

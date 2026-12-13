@@ -46,9 +46,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:472-543"
-      ],
+      "evidence": [],
       "notes": "No deadline. Validates sandboxed-frame surface, locale titles, bounded size, bridge calls/events and package document paths. ValueError is mapped by Host.load to E_LUC_CAPABILITY_INVALID."
     },
     {
@@ -79,9 +77,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:545-554"
-      ],
+      "evidence": [],
       "notes": "No deadline. Reassembles and compares the loaded document pin; unsafe resource changes may also raise plain ValueError."
     },
     {
@@ -143,10 +139,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:759-784",
-        "lumeri_runtime/luc_workspace.py:802-808"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -225,9 +218,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:787-859"
-      ],
+      "evidence": [],
       "notes": "No deadline or bridge-wide idempotency. Exact carriers can return additional Worker-specific errors. APIs carried by the editor cannot be invoked here. Value must fit 1 MiB; named write operations must fit effective editable reach."
     }
   ],
@@ -237,18 +228,13 @@
       "name": "assembled_document",
       "value": 2097152,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:523-525"
-      ]
+      "evidence": []
     },
     {
       "name": "bridge_answer",
       "value": 1048576,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:83-84",
-        "lumeri_runtime/luc_workspace.py:857-858"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -268,10 +254,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "builtin-view",
-    "evidence": [
-      "lumeri_runtime/luc_workspace.py:528-554",
-      "lumeri_runtime/luc_workspace.py:831-859"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -281,9 +264,7 @@
   "known_deviations": [
     {
       "text": "This adapter refuses document changes; it does not implement automatic fallback itself. LucInteractions handles only layered pure Official Panels; the editor handles its built-in fallback.",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:186-221"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

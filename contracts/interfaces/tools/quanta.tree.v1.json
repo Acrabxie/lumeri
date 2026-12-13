@@ -14,7 +14,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "The package carries Python code the Runtime runs, so its own files stay as they shipped. A creator's layer may add a program that answers for a capability instead: it runs only in the code sandbox, reaches the Project only through ToolHost's calls over its pipe, and is held to this contract (docs/luc/tool-programs.md).",
-    "decided": "self-Luc spec v0.3 (2026-10-18); today's code: lumeri_runtime/luc_packaged_tools.py:545-561; Acrab 2026-10-26: replaced by programs in the code sandbox"
+    "decided": "self-Luc spec v0.3 (2026-10-18); today's code: luc_packaged_tools.py (1.1 source); Acrab 2026-10-26: replaced by programs in the code sandbox"
   },
   "reach": {
     "permissions": [
@@ -114,13 +114,7 @@
       "deadline_ms": null,
       "idempotency": "idempotency_key",
       "status": "defined",
-      "evidence": [
-        "official_luc/quanta/tools.py:58-63",
-        "official_luc/quanta/tools.py:237-299",
-        "official_luc/quanta/tools.py:309-354",
-        "lumeri_runtime/luc_packaged_tools.py:405-452",
-        "lumeri_runtime/luc_host_api.py:590-602"
-      ],
+      "evidence": [],
       "notes": "No end-to-end call deadline is enforced. The Runtime derives a key per tool call. A new insert of the same id is refused; new remove/move requests are checked against the current tree. The tree is copied before mutation and validated afterward. Cross-area Quanta document interface naming needs integration alignment."
     }
   ],
@@ -164,9 +158,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_tool_program.py:267-303"
-      ],
+      "evidence": [],
       "notes": "Once per Session in a start, when a layer's program broke and the Official code answers instead."
     }
   ],
@@ -175,26 +167,19 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters before the model result is clipped; the cut notice is appended",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:38-42",
-        "lumeri_runtime/agent_turn.py:423-430"
-      ]
+      "evidence": []
     },
     {
       "name": "tree_depth",
       "value": 32,
       "unit": "node depth",
-      "evidence": [
-        "official_luc/quanta/tools.py:35-40"
-      ]
+      "evidence": []
     },
     {
       "name": "tree_nodes",
       "value": 4096,
       "unit": "nodes",
-      "evidence": [
-        "official_luc/quanta/tools.py:35-40"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -216,53 +201,34 @@
       "Its result does not keep the output schema, or its refusal names an error code not listed here."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_tool_program.py:169-223",
-      "lumeri_runtime/luc_tool_program.py:234-265",
-      "lumeri_runtime/luc_packaged_tools.py:610-622"
-    ],
+    "evidence": [],
     "notes": "The Official code answers the same call, and every call of this Luc for the rest of the start; the Session hears luc.module_fell_back once and luc_breaker counts one break. A call whose program had already changed something is refused with E_LUC_PROGRAM_BROKE instead, and what changed stands. Without a program, a call that raises or refuses reaches the agent as a refusal."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_runtime_quanta_patch.py",
-      "tests/test_luc_tool_program.py"
-    ],
-    "notes": "Existing behavior tests cover parts of this interface. They were inspected, not run in this documentation task; no replacement conformance runner exists yet. tests/test_luc_tool_program.py holds a replacement to this interface: the load gate, the answers the Runtime accepts, and the fallback to the Official code."
+    "tests": [],
+    "notes": "Existing behavior tests cover parts of this interface. They were inspected, not run in this documentation task; no replacement conformance runner exists yet. test_luc_tool_program.py (1.1 source) holds a replacement to this interface: the load gate, the answers the Runtime accepts, and the fallback to the Official code."
   },
   "known_deviations": [
     {
       "text": "The loaded capability advertises only an object output schema. Its actual structured result below is not enforced by the current adapter.",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:565-566",
-        "lumeri_runtime/luc_packaged_tools.py:624-627"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Only the agent's call goes to a layer's program. Where the editor asks a packaged tool directly through the Worker's own routes, the Official code answers.",
-      "evidence": [
-        "lumeri_runtime/worker.py:3129-3132",
-        "lumeri_runtime/worker.py:3913-3927"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Stopping the turn does not stop a program mid-call; the 10 s deadline per answer and the bound of 256 host calls end it.",
-      "evidence": [
-        "lumeri_runtime/luc_tool_program.py:169-223"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "No live path asks a layer's program for quanta.tree. A Quanta Worker has no agent turn, so its agent toolbox carries no luc_invoke, and the editor's route runs the Official rules directly. A layer that brings a program loads, and the program never answers. Until Quanta has an agent turn, this module is partly a Luc.",
-      "evidence": [
-        "lumeri_runtime/worker.py:8182-8190",
-        "lumeri_runtime/worker.py:2565-2577",
-        "lumeri_runtime/worker.py:3137-3138"
-      ],
-      "test": "tests/test_luc_tool_program.py::test_quanta_has_no_live_path_that_asks_a_layers_program"
+      "evidence": [],
+      "test": null
     }
   ],
   "open_questions": []

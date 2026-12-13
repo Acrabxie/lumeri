@@ -10,9 +10,9 @@
     "seam": "lumeri_runtime.project_files:project_path,read_text,list_directory,write_text"
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "Holds Project integrity or trusted execution authority; replacing it requires Lumeri control.",
-    "decided": "today's code: lumeri_runtime/project_files.py:79-119"
+    "class": "reviewed",
+    "why": "It holds the creator's work, class 2: replaced only whole, with Lumeri's review; no layer lies on it, so nothing patches part of it and loses work.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was lumeri-only)"
   },
   "reach": {
     "permissions": [],
@@ -47,9 +47,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/project_files.py:122-141"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
     },
     {
@@ -103,10 +101,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/project_files.py:72-76",
-        "lumeri_runtime/project_files.py:144-153"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
     },
     {
@@ -143,9 +138,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/project_files.py:156-195"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Returns UTF-8 byte count. One file is replaced atomically with fsync; parent directories can also be created. Append retries duplicate text. This primitive does not advance Project revision or record client_op_id, so it cannot provide a replaceable atomic governed write alone."
     }
   ],
@@ -155,9 +148,7 @@
       "name": "text_bytes",
       "value": 4194304,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/project_files.py:25-27"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -177,9 +168,7 @@
       "An unhandled exception, invalid output, or failed declared artifact check."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/project_files.py:79-119"
-    ],
+    "evidence": [],
     "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
   },
   "conformance": {
@@ -190,9 +179,7 @@
   "known_deviations": [
     {
       "text": "Single-file replacement is atomic, but file bytes, Project revision, and durable execution result are not committed together by this primitive.",
-      "evidence": [
-        "lumeri_runtime/project_files.py:179-195"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

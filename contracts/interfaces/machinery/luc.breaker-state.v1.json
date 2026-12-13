@@ -34,9 +34,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:39-102"
-      ],
+      "evidence": [],
       "notes": "No deadline. Missing, unreadable, oversized, malformed or non-object file becomes empty rows. Invalid individual rows are omitted; valid sibling rows remain. Readers derive tripped from breaks >= 3."
     },
     {
@@ -52,9 +50,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:135-147"
-      ],
+      "evidence": [],
       "notes": "No deadline. Serialized across processes via directory flock; writes sorted compact UTF-8 JSON, fsyncs the temporary file and replaces the target."
     }
   ],
@@ -64,7 +60,7 @@
     {
       "id": "hash-scoped",
       "text": "A row trips only when both id and resolved_hash match the queried layer version.",
-      "test": "tests/test_luc_modules.py::test_breaker_derives_tripped_from_breaks_and_locks_across_processes"
+      "test": null
     }
   ],
   "failure": {
@@ -72,15 +68,11 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_breaker.py:104-122"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_luc_modules.py::test_breaker_derives_tripped_from_breaks_and_locks_across_processes"
-    ],
+    "tests": [],
     "notes": "Verified by unit and cross-process tests in test_luc_modules.py."
   },
   "known_deviations": [],

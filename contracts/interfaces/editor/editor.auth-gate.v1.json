@@ -7,12 +7,12 @@
   "summary": "The only page logic allowed to run before the account service confirms the creator may enter. It reads /auth/session; with cloud sign-in on, the workspace is revealed only for an account whose onboarding is complete; otherwise it starts device sign-in and polls for its result.",
   "carrier": {
     "kind": "http",
-    "notes": "static/v3/auth-gate.js (window.LumeriAuthGate). Its routes are answered by the Gateway and the account service (process area)."
+    "notes": "auth-gate.js (1.1 source) (window.LumeriAuthGate). Its routes are answered by the Gateway and the account service (process area)."
   },
   "replaceability": {
     "class": "lumeri-only",
     "why": "It decides whether the workspace opens at all and starts sign-in; accounts and sign-in are Lumeri's foundation.",
-    "decided": "Acrab 2026-10-06 (accounts, gateway and cloud are Lumeri's); docs/luc/self-luc-inventory.md:103"
+    "decided": "Acrab 2026-10-06 (accounts, gateway and cloud are Lumeri's)"
   },
   "reach": {
     "permissions": [],
@@ -37,10 +37,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "static/v3/auth-gate.js:41-45",
-        "static/v3/auth-gate.js:64-125"
-      ],
+      "evidence": [],
       "notes": "Transient failures are retried after 800, 2000 and 4500 ms before the creator is asked."
     },
     {
@@ -60,9 +57,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "static/v3/auth-gate.js:145-156"
-      ]
+      "evidence": []
     },
     {
       "name": "POST /auth/device/token",
@@ -87,9 +82,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "static/v3/auth-gate.js:157-163"
-      ],
+      "evidence": [],
       "notes": "Polled every interval seconds, kept within 2 to 10 seconds."
     }
   ],
@@ -99,26 +92,24 @@
       "name": "device_poll_ms",
       "value": "2000..10000",
       "unit": "milliseconds between device token polls",
-      "evidence": [
-        "static/v3/auth-gate.js:157"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "hidden-until-granted",
       "text": "The workspace is hidden in the HTML until the gate grants access.",
-      "test": "tests/test_cloud_login_gate.py::test_workspace_is_hidden_in_html_until_the_auth_gate_grants_access"
+      "test": null
     },
     {
       "id": "auth-only-before-onboarding",
       "text": "Signed out, the gate calls only auth endpoints until onboarding is complete.",
-      "test": "tests/test_cloud_login_gate.py::test_signed_out_gate_calls_only_auth_endpoints_before_completed_onboarding"
+      "test": null
     },
     {
       "id": "transient-retry",
       "text": "Transient auth errors are retried until the service recovers.",
-      "test": "tests/test_cloud_login_gate.py::test_gate_keeps_checking_transient_auth_errors_until_the_service_recovers"
+      "test": null
     }
   ],
   "failure": {
@@ -126,17 +117,12 @@
       "the account service cannot be reached"
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "static/v3/auth-gate.js:30-35",
-      "static/v3/auth-gate.js:84"
-    ],
+    "evidence": [],
     "notes": "The workspace stays hidden; the creator is told the service cannot be reached."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_cloud_login_gate.py"
-    ]
+    "tests": []
   },
   "known_deviations": [],
   "open_questions": []

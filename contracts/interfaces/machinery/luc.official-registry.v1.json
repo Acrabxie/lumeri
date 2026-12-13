@@ -37,10 +37,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "scripts/build_official_luc_bundle.py:49-65",
-        "official_luc/REGISTRY:1-16"
-      ],
+      "evidence": [],
       "notes": "No deadline. UTF-8 text; blank or comment-only lines ignored. Split at first #, then exactly five whitespace fields: on|off folder id@version product kind. id@version contains exactly one @. Invalid/missing file raises SystemExit, not a LucError."
     },
     {
@@ -59,9 +56,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "scripts/build_official_luc_bundle.py:68-104"
-      ],
+      "evidence": [],
       "notes": "No deadline. Returns problems for duplicate folders/ids, unlisted folders, missing manifests, mismatched id/version/on/product/kind, missing note and wrong migration gate. Manifest and filesystem parsing exceptions can propagate."
     }
   ],
@@ -84,9 +79,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "scripts/build_official_luc_bundle.py:82-104"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

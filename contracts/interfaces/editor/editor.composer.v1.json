@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "It speaks for the creator: what it sends is the creator's message, context and approval. A replacement could act in the creator's name.",
-    "decided": "self-Luc spec v0.3 foundation (the editor page shell); docs/luc/self-luc-inventory.md:100"
+    "decided": "self-Luc spec v0.3 foundation (the editor page shell)"
   },
   "reach": {
     "permissions": [],
@@ -55,7 +55,7 @@
       "idempotency": "client_op_id",
       "status": "defined",
       "evidence": [
-        "static/v3/v3.js:12186-12219"
+        "static/v3/v3.js:13332-13365"
       ],
       "notes": "A turn runs the agent and may spend model budget. On E_REVISION_CONFLICT the editor syncs once and retries the same durable turn id."
     },
@@ -80,7 +80,7 @@
       "idempotency": "natural",
       "status": "defined",
       "evidence": [
-        "static/v3/v3.js:4348-4361"
+        "static/v3/v3.js:4816-4829"
       ],
       "notes": "Server-sent events; resumes from last_event_id."
     }
@@ -92,7 +92,7 @@
       "value": 12,
       "unit": "context references per Session in the composer",
       "evidence": [
-        "static/v3/v3.js:7737"
+        "static/v3/v3.js:8581"
       ]
     }
   ],
@@ -100,7 +100,7 @@
     {
       "id": "same-turn-retry",
       "text": "A turn refused for a stale revision is retried once with the same client turn id, never as a new turn.",
-      "test": "tests/test_editor_w4_panels.py::test_composer_declaration_and_bounds"
+      "test": null
     }
   ],
   "failure": {
@@ -110,17 +110,14 @@
     ],
     "fallback": "fail-closed",
     "evidence": [
-      "static/v3/v3.js:12224-12239",
-      "static/v3/v3.js:4403-4407"
+      "static/v3/v3.js:13370-13385",
+      "static/v3/v3.js:4871-4875"
     ],
     "notes": "The stream reconnects; a turn that could not be sent is shown as such."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_editor_w4_panels.py::test_composer_declaration_and_bounds",
-      "tests/test_editor_w4_panels.py::test_composer_official_files_hash_verified"
-    ]
+    "tests": []
   },
   "known_deviations": [],
   "open_questions": []

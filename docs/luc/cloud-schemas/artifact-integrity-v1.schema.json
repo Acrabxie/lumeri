@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/artifact-integrity-v1.schema.json",
+  "title": "Luc Artifact Integrity v1",
+  "type": "object",
+  "required": ["source_hash", "manifest_hash", "artifact_hash", "artifact_size_bytes"],
+  "properties": {
+    "source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "manifest_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact_size_bytes": {"type": "integer", "minimum": 1, "maximum": 536870912}
+  },
+  "additionalProperties": false
+}

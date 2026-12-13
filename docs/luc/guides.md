@@ -179,7 +179,7 @@ still finds its Skills after it is converted.
 The texts are not translations. Each was rewritten for the capabilities the
 1.1 agent has, and says where that agent's reach ends: it reads the timeline
 and the notes beside footage, and does not see frames, hear sound or render a
-finished file. `tests/test_official_luc_production_guides.py` makes the calls
+finished file. `test_official_luc_production_guides.py` (1.1 source) makes the calls
 the Skills show against the real tools, so a Skill cannot tell the agent to
 do what a tool refuses.
 
@@ -208,7 +208,7 @@ form was called, and its id is `local.<name>`; `--name` and `--id` give
 others. `--uses` replaces the 1.0 tool list with the capabilities the Skill
 relies on in 1.1. The answer lists the files it made and what still waits.
 
-The converter (`lumeri_runtime/luc_convert.py`) leaves nothing out. A field of
+The converter (`luc_convert.py`, 1.1 source) leaves nothing out. A field of
 a 1.0 definition that has no place of its own in a Luc (inputs, outputs,
 quality gates, failure policy, a revision loop) becomes a section of the text
 the agent reads. A title in another language keeps its language and gets an
@@ -245,7 +245,7 @@ in 1.0 is taken away by this.
 
 ## The cloud
 
-Luc Cloud (`cloud.md`, not in this repository) stores any `.luc`, whatever protocols it
+Luc Cloud (`cloud.md`, 1.1 source) stores any `.luc`, whatever protocols it
 brings, so a Skill, a Workflow and a library are uploaded, versioned, searched
 by protocol and fetched like every other Luc. Skill Cloud stays for the 1.0
 editor.
@@ -281,7 +281,7 @@ two protocols, and it stops if an Official package names a protocol it cannot
 run. So an Official package that brings one is marked `LUC_DATA` in the index.
 That Runtime, and the one before it, refuse a whole index with a state they do
 not know and keep the set they have (the same way `LUC_CODE` kept the first
-Runtime off sequence 2). `scripts/build_official_luc_bundle.py` refuses to
+Runtime off sequence 2). `build_official_luc_bundle.py` (1.1 source) refuses to
 build an Official Workflow or library that is not marked.
 
 From this Runtime on, an Official package whose protocol has no adapter is
@@ -290,7 +290,7 @@ later protocol needs no mark of its own.
 
 The order of a release is unchanged: the runtime pack first, then the server's
 Luc wheel built from the same Runtime, then the channel
-(`official-channel.md`, not in this repository).
+(`official-channel.md`, 1.1 source).
 
 ## Not yet
 

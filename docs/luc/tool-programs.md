@@ -47,7 +47,7 @@ the capability it answers for.
 
 The layer goes in `~/.lumeri/lucs` like any layer, or in the creator's
 activation profile. `examples/luc-tool-program` is one: `get_timeline` for
-`timeline.inspect`, in Rust; `scripts/build_tool_program.sh` builds it.
+`timeline.inspect`, in Rust; `build_tool_program.sh` (1.1 source) builds it.
 
 ## The sandbox
 
@@ -129,12 +129,12 @@ Three breaks of the same layers leave them off at later starts until
 
 ## Held by
 
-`tests/test_luc_tool_program.py`: the load gate takes a layer that adds a
+`test_luc_tool_program.py` (1.1 source): the load gate takes a layer that adds a
 program and refuses one that changes the code or adds anything else; the
 Runtime accepts exactly the answers the interface allows; a real Worker's
 agent reads the same answer from a program as from the Official code, the
 Official code answers every break and the rest of the start, a program that
 changed the Project and broke is not answered twice, and a fenced process
-answers over the pipe and reads no file. Where `scripts/build_tool_program.sh`
+answers over the pipe and reads no file. Where `build_tool_program.sh` (1.1 source)
 has built it, a compiled program answers a real Worker's agent from the
 sandbox.

@@ -44,11 +44,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc.py:269-276",
-        "lumeri_runtime/luc_custom.py:294-298",
-        "lumeri_runtime/luc_custom.py:37-38"
-      ],
+      "evidence": [],
       "notes": "Optional hook before insertion. No deadline or retry isolation; an exception prevents insertion. Concrete hooks may reject rebinding; this is not a closed error union."
     },
     {
@@ -79,10 +75,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:369-375",
-        "lumeri_runtime/luc_packaged_tools.py:542-544"
-      ],
+      "evidence": [],
       "notes": "Optional method returns a Python frozenset, represented here as unique names. Otherwise Host uses adapter.permissions or the empty set. Plain ValueError may escape; no deadline."
     },
     {
@@ -110,10 +103,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:379-381",
-        "lumeri_runtime/luc_agent.py:108-112"
-      ],
+      "evidence": [],
       "notes": "Optional hook returns a set of names that must be in permissions_granted, even without an API. Absent hook adds no check. No deadline."
     },
     {
@@ -143,11 +133,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc.py:382-394",
-        "lumeri_runtime/luc.py:92-111",
-        "lumeri_runtime/luc_workspace.py:338-384"
-      ],
+      "evidence": [],
       "notes": "Required unless compile_package exists. Returns capability with input_schema/output_schema. Direct compile ValueError is not wrapped. Known concrete codes listed here are examples rather than a closed union of adapters; see concrete adapter interfaces. No deadline."
     },
     {
@@ -182,13 +168,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc.py:382-394",
-        "lumeri_runtime/luc_workspace.py:488-511",
-        "lumeri_runtime/luc_agent.py:114-140",
-        "lumeri_runtime/luc_packaged_tools.py:546-567",
-        "lumeri_runtime/luc_workspace.py:400-419"
-      ],
+      "evidence": [],
       "notes": "Optional instead of compile. Must return the capability plus schemas. ValueError becomes E_LUC_CAPABILITY_INVALID in Host.load; LucError keeps its code. No deadline. Listed concrete codes are not a closed adapter union."
     },
     {
@@ -220,11 +200,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:395-404",
-        "lumeri_runtime/luc_packaged_tools.py:569-588",
-        "lumeri_runtime/luc_custom.py:277-285"
-      ],
+      "evidence": [],
       "notes": "Optional. Direct hook codes below come from concrete adapters. Host.load catches every ValueError, including LucError subclasses, and replaces its code with E_LUC_ADAPTER_AUTHORITY. Does not grant authority; no deadline."
     },
     {
@@ -250,10 +226,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:433-443",
-        "lumeri_runtime/luc.py:113-120"
-      ],
+      "evidence": [],
       "notes": "Required. Interaction descriptors also permit the mounted receipt; post-invoke validation still uses capability.output_schema. No deadline."
     },
     {
@@ -288,10 +261,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:405-443",
-        "lumeri_runtime/luc_packaged_tools.py:597-608"
-      ],
+      "evidence": [],
       "notes": "Optional; a truthy mapping marks descriptor WRITE, MEDIUM risk and blocked plan mode. None uses canvas_operation or interaction_only. No deadline."
     },
     {
@@ -317,10 +287,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:525-537",
-        "lumeri_runtime/luc.py:122-128"
-      ],
+      "evidence": [],
       "notes": "Optional, returns a public capability mapping; Host bounds/detaches the final result with json_value. No deadline."
     },
     {
@@ -350,10 +317,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:130-133",
-        "lumeri_runtime/luc.py:534-537"
-      ],
+      "evidence": [],
       "notes": "Optional and called only with a non-None context. Adapter may add contextual renderer data. No deadline."
     },
     {
@@ -391,11 +355,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc.py:539-577",
-        "lumeri_runtime/luc.py:84-87",
-        "lumeri_runtime/luc_packaged_tools.py:610-622"
-      ],
+      "evidence": [],
       "notes": "No generic deadline or idempotency at this seam. Concrete adapter contracts specify their refusals; invoke can propagate LucError, ToolRefused or native exceptions. Listed codes are shared/packaged examples, not a closed union of all adapters."
     },
     {
@@ -424,11 +384,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:570-577",
-        "lumeri_runtime/luc_packaged_tools.py:624-627",
-        "lumeri_runtime/luc_adapters.py:147-153"
-      ],
+      "evidence": [],
       "notes": "Optional. Otherwise Host validates with its bounded JSON validator (E_LUC). Native/packaged hooks use jsonschema directly and can raise ValidationError without a LucError code. No deadline."
     },
     {
@@ -444,10 +400,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:81-82",
-        "lumeri_runtime/official_luc.py:660-667"
-      ],
+      "evidence": [],
       "notes": "Optional bootstrap probe. False makes the package unavailable as E_LUC_ADAPTER_RUNTIME; absence means no availability probe. No deadline."
     }
   ],
@@ -465,10 +418,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc.py:269-276",
-      "lumeri_runtime/luc.py:342-461"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -478,18 +428,12 @@
   "known_deviations": [
     {
       "text": "There is no formal Python Protocol or closed adapter error union. ValueError handling differs between compile and compile_package; custom validation hooks may raise non-Luc exceptions.",
-      "evidence": [
-        "lumeri_runtime/luc.py:385-400",
-        "lumeri_runtime/luc.py:570-576"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Authority-hook LucError codes are overwritten because LucError is a ValueError and this catch has no separate LucError branch.",
-      "evidence": [
-        "lumeri_runtime/luc.py:34-37",
-        "lumeri_runtime/luc.py:395-400"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

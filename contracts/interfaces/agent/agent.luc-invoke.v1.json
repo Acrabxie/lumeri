@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "These four declarations are the Luc-agent protocol itself: every agent, Lumeri's own or a reviewed stand-in, reaches every Luc through them, and the protocol keeps them the same under a stand-in. A replacement would redefine the protocol rather than implement it, so only Lumeri changes them, together with docs/luc/agent-protocol.md.",
-    "decided": "Acrab, 2026-10-24 (stays Lumeri's, also once the code sandbox exists); docs/luc/agent-protocol.md:40-43"
+    "decided": "Acrab, 2026-10-24 (stays Lumeri's, also once the code sandbox exists); docs/luc/agent-protocol.md:42-45"
   },
   "reach": {
     "permissions": [],
@@ -117,10 +117,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:230-263",
-        "lumeri_runtime/official_luc.py:293-306"
-      ],
+      "evidence": [],
       "notes": "No wrapper-wide deadline: an interaction may wait for the creator; no model request remains open during that wait. effect paid is the maximum delegated effect because a capability may spend budget, not a charge for dispatch itself. Retrying may repeat writes or paid work; it relies on the chosen capability's idempotency. Delegated errors belong to iface:luc.host/v1 and that capability, not to this wrapper's own code list."
     }
   ],
@@ -130,11 +127,7 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "maximum characters of compact JSON or clipped JSON envelope",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:43",
-        "lumeri_runtime/agent_turn.py:547-554",
-        "lumeri_runtime/official_luc.py:63-65"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -149,10 +142,7 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/official_luc.py:230-263",
-      "lumeri_runtime/official_luc.py:293-306"
-    ],
+    "evidence": [],
     "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
   },
   "conformance": {
@@ -163,9 +153,7 @@
   "known_deviations": [
     {
       "text": "Exceptions from invoked adapters propagate their own codes, or even exception class names through AgentTurn; a closed code list cannot describe all delegated capability failures here.",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:1044-1051"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

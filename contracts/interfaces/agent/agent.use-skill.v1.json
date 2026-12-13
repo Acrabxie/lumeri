@@ -1,23 +1,27 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:agent.use-skill/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "area": "agent",
   "title": "Read a ready Skill or Workflow",
-  "summary": "Build use_skill from ready Skills and Workflows. Its enum and English description list that loaded set; calls return complete instructions or the Workflow guidance and stages.",
+  "summary": "Build use_skill from ready Skills and Workflows. Its enum and English description list that loaded set; calls return complete instructions or the Workflow guidance and stages. A reviewed Luc's program may list some of the ready ones, in its order, and word what the agent reads of a Skill.",
   "carrier": {
-    "kind": "python",
-    "seam": "lumeri_runtime.official_luc:_skill_tool"
+    "kind": "subprocess",
+    "surface": "sandbox-json-lines",
+    "notes": "Original: lumeri_runtime.official_luc:_skill_tool. Replacement: a lumeri.agent.part/v1 capability with part \"use-skill\", naming an executable file of its Luc, run by luc_sandbox; it is asked for the listing once a start, when the toolbox is built, and at each read of a Skill (luc_agent_parts.chosen_skills, skill_answer)."
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "These four declarations are the Luc-agent protocol itself: every agent, Lumeri's own or a reviewed stand-in, reaches every Luc through them, and the protocol keeps them the same under a stand-in. A replacement would redefine the protocol rather than implement it, so only Lumeri changes them, together with docs/luc/agent-protocol.md.",
-    "decided": "Lead review 2026-10-23 under charter rule 6 (stricter class while unsure, pending Acrab); docs/luc/agent-protocol.md:40-43"
+    "class": "reviewed",
+    "why": "Agent core, class 2: a creator replaces it only whole, with a Luc Lumeri has reviewed byte for byte (the reviewed agent.replace, agent.policy or agent.loop permission); no layer lies on it. Replacement code runs only as a child process in the code sandbox, with no file, socket or credential, and only on a machine with a sandbox.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was lumeri-only)"
   },
   "reach": {
-    "permissions": [],
+    "permissions": [
+      "agent.loop"
+    ],
     "host_apis": [],
-    "editable": "none"
+    "editable": "none",
+    "notes": "The child reaches nothing but its pipe. It reads the names, kinds and descriptions of the ready Skills and Workflows, and the answer Lumeri reads of a Skill; it never reads a package's files."
   },
   "operations": [
     {
@@ -123,65 +127,260 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:1062-1101",
-        "lumeri_runtime/luc_workspace.py:612-620",
-        "lumeri_runtime/luc_guides.py:188-200"
-      ],
-      "notes": "No deadline is enforced. Input is the exact default shipped-set parameter schema, with enum order as tested by test_every_skill_reaches_the_agent_whole. The general loaded-set enum is dynamic (list(ready)), so this snapshot is not a universal input constraint. Draft: the format cannot bind that per-instance enum. Re-reading is naturally read-only but may now refuse changed package text; no model request is made."
+      "evidence": [],
+      "notes": "No deadline is enforced. Input is the exact default shipped-set parameter schema, with enum order as tested by test_every_skill_reaches_the_agent_whole. The general loaded-set enum is dynamic (list(ready)), so this snapshot is not a universal input constraint. Draft: the format cannot bind that per-instance enum. Re-reading is naturally read-only but may now refuse changed package text; no model request is made. With a program, the enum is its listing (list_skills) and a Skill's answer is its reading (read_skill)."
+    },
+    {
+      "name": "list_skills",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "skill",
+                    "workflow"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "kind",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "skills"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "errors": [],
+      "deadline_ms": 10000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "The program reads every ready Skill and Workflow, in Lumeri's order, and answers with the names use_skill lists, in its order: each at most once, each one Lumeri offered. It may list fewer; with none, the agent has no use_skill. Skills and Workflows that are not ready stay listed as unavailable beside the wrappers, as the original lists them. It is asked once a start, without a Session."
+    },
+    {
+      "name": "read_skill",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "skill": {
+                "type": "string"
+              },
+              "instructions": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "skill",
+              "instructions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "skill",
+          "answer"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill",
+          "instructions"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "deadline_ms": 10000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Asked at each read of a Skill, after Lumeri has read its own answer, never of a Workflow. The program gives that answer back unchanged, or {skill, instructions} for the same Skill with its instructions in English, 1 to 4800 characters, read as one result of at most 6000 characters. A break: the agent reads Lumeri's own answer, and the Session of the call hears luc.module_fell_back."
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "luc.module_fell_back",
+      "payload": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "const": "lumeri.agent.use-skill"
+          },
+          "layer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "gate": {
+            "enum": [
+              "run",
+              "load"
+            ]
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "layer",
+          "gate",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "evidence": [],
+      "notes": "Once per Session in a start: the Session of a read whose program broke hears it at once; a listing is built without a Session, so a Session hears of its break at its turn (gate run), or that the Luc was left off for the part after three breaks (gate load). Codes: E_LUC_PART_START, E_LUC_PART_PROTOCOL, E_LUC_PART_ACTION, E_LUC_PART_RESULT, E_LUC_PART_LIMIT, E_LUC_PART_DEADLINE, E_LUC_PART_EXIT, E_LUC_PART_CHANGED."
+    }
+  ],
   "bounds": [
     {
       "name": "answer_chars",
       "value": 6000,
       "unit": "characters of complete protocol answer",
       "evidence": [
-        "lumeri_runtime/agent_turn.py:42",
         "docs/luc/agent-protocol.md:15-18"
       ]
+    },
+    {
+      "name": "instruction_chars",
+      "value": 4800,
+      "unit": "characters of a program's instructions for a Skill",
+      "evidence": []
+    },
+    {
+      "name": "answer_deadline",
+      "value": 10000,
+      "unit": "ms per answer; host calls not counted",
+      "evidence": []
+    },
+    {
+      "name": "line_bytes",
+      "value": 4194304,
+      "unit": "bytes per JSON line, either way",
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "whole-skills",
       "text": "Default ready Skills and Workflows reach the model whole and in English.",
-      "test": "tests/test_luc_agent_protocol.py::test_every_skill_reaches_the_agent_whole"
+      "test": null
+    },
+    {
+      "id": "listed-from-ready",
+      "text": "A program's listing is some of the ready Skills and Workflows, each at most once, in its order; any other answer is a break and use_skill lists them all.",
+      "test": null
+    },
+    {
+      "id": "read-own-or-english",
+      "text": "What the agent reads of a Skill is Lumeri's own answer, or the same Skill's instructions in English within a Skill's bound; anything else is a break and Lumeri's own answer is read.",
+      "test": null
+    },
+    {
+      "id": "reaches-the-model",
+      "text": "A program's listing is use_skill's enum, and its reading of a Skill is what the model reads.",
+      "test": null
+    },
+    {
+      "id": "break-said-and-counted-once",
+      "text": "A reading that breaks is Lumeri's own; the Session hears it once, it is counted once, and the next turn's use_skill asks no program.",
+      "test": null
     }
   ],
   "failure": {
     "break": [
-      "the operation raises unexpectedly or returns an answer outside its declared schema"
+      "the program does not start, or its bytes are not the ones its Luc loaded with",
+      "an answer is late, larger than a line, not one JSON value, or not a result, a refusal or a host call the part may make",
+      "a result the original could not have given (see the operation notes), or a refusal the operation does not list",
+      "more host calls than the bound, or the program ends before it answers"
     ],
-    "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/official_luc.py:1034-1101"
-    ],
-    "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
+    "fallback": "original",
+    "evidence": [],
+    "notes": "The original answers the same call, and every call of the part for the rest of the start (luc_interactions.note_module_break; the toolbox is built again without the program's answer); three breaks of the same bytes leave the Luc off for this part at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.agent.use-skill)."
   },
   "conformance": {
-    "status": "partial",
-    "tests": [
-      "tests/test_luc_agent_protocol.py::test_every_skill_reaches_the_agent_whole"
-    ],
-    "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
+    "status": "exists",
+    "tests": [],
+    "notes": "test_luc_agent_parts.py (1.1 source) checks the Runtime's reading of each answer, and runs a real Worker with a program that answers as Lumeri does, with one whose listing and reading the model reads, with one switched off, and with ones that break at the listing and at a read."
   },
   "known_deviations": [
     {
       "text": "A runtime Skill or Workflow fault becomes a refusal to the model rather than retrying unlayered instructions.",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:1068-1072",
-        "lumeri_runtime/agent_turn.py:853-860"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The input enum varies with loaded and ready Lucs. A fixed schema can pin the default set only, not every permitted local installation.",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:1045-1060",
-        "lumeri_runtime/official_luc.py:1094-1099"
-      ],
+      "evidence": [],
+      "test": null
+    },
+    {
+      "text": "The editor's Skills panel (skills_view) shows every Skill and Workflow as Lumeri reads them, not a program's listing.",
+      "evidence": [],
+      "test": null
+    },
+    {
+      "text": "A Workflow is never asked of read_skill: what the agent reads of one stays Lumeri's.",
+      "evidence": [],
       "test": null
     }
   ],

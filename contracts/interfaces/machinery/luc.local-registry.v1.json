@@ -51,10 +51,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:36-40",
-        "lumeri_runtime/luc_distribution/registry.py:59-90"
-      ],
+      "evidence": [],
       "notes": "No deadline. Same source under id/version returns existing verified object; another source refuses. Artifact verification/ArtifactStore codes are additional transitive errors."
     },
     {
@@ -89,9 +86,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:42-57"
-      ],
+      "evidence": [],
       "notes": "No deadline. Stages bytes, verifies through install_local and removes staging. Same id/version identity semantics; further verifier errors propagate."
     },
     {
@@ -130,10 +125,40 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:97-109"
-      ],
+      "evidence": [],
       "notes": "No deadline; immutable refs and object pins rechecked, underlying store integrity failures also propagate."
+    },
+    {
+      "name": "fetch_chain",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "extension_input": {
+            "description": "Extension LucArtifact, source_hash, installed id@version, or artifact/source path."
+          }
+        },
+        "required": [
+          "extension_input"
+        ]
+      },
+      "output": {
+        "description": "Tuple (base_luc, [direct_extension, ..., extension]) ordered bottom-up from the Base Luc."
+      },
+      "errors": [
+        "E_LUC_LAYER_SKIP",
+        "E_LUC_PARENT_REQUIRED",
+        "E_LUC_PARENT_ID",
+        "E_LUC_PARENT_VERSION",
+        "E_LUC_CHAIN_DEPTH",
+        "E_LUC_REGISTRY_NOT_FOUND",
+        "E_LUC_REGISTRY_CORRUPT"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "No deadline. Walks base_source_hash links down to the Base Luc up to MAX_CHAIN_DEPTH = 8 without changing persisted Registry schemas."
     },
     {
       "name": "list_installed",
@@ -148,9 +173,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:127-254"
-      ],
+      "evidence": [],
       "notes": "No deadline. Verifies referenced artifacts and enriches installed state with desired and active profile receipts. Store, activation and corruption errors propagate; the exact transitive error set is not closed."
     },
     {
@@ -195,9 +218,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:270-300"
-      ],
+      "evidence": [],
       "notes": "No deadline. Same boolean naturally repeats; attached Extension changes require profile route unless trusted allow_attached true."
     },
     {
@@ -238,9 +259,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:302-313"
-      ],
+      "evidence": [],
       "notes": "No deadline. Repeating the same value naturally preserves it; writes logical inventory state, not immutable package bytes."
     },
     {
@@ -282,9 +301,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/registry.py:315-326"
-      ],
+      "evidence": [],
       "notes": "No deadline. Repeating the same value naturally preserves it; writes logical inventory state, not immutable package bytes."
     }
   ],
@@ -307,9 +324,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/luc_distribution/registry.py:25-90"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

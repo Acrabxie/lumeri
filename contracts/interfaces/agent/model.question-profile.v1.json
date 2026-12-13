@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "The fixed model profile, cost ceiling and selected provider call are part of the Lumeri spending foundation.",
-    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: lumeri_runtime/model_ingress.py:93-124"
+    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: model_ingress.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -44,9 +44,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/model_ingress.py:332-342"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced; this is a synchronous in-process call."
     },
     {
@@ -109,9 +107,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/model_ingress.py:345-438"
-      ],
+      "evidence": [],
       "notes": "No deadline; preparation does not itself call or charge a provider. Identity and input validation codes are delegated. Effective cash cap is zero for subscription, otherwise min(profile ceiling, Session balance). Fixed request sends system+user only, stream false and parallel_tool_calls false; no tool declaration or agent conversation. Same inputs naturally produce equivalent prepared authority."
     }
   ],
@@ -121,27 +117,19 @@
       "name": "profile_output_tokens",
       "value": 512,
       "unit": "tokens",
-      "evidence": [
-        "lumeri_runtime/model_ingress.py:102",
-        "lumeri_runtime/model_ingress.py:115"
-      ]
+      "evidence": []
     },
     {
       "name": "profile_cost_micros",
       "value": 25000,
       "unit": "micros before current balance clamp",
-      "evidence": [
-        "lumeri_runtime/model_ingress.py:103",
-        "lumeri_runtime/model_ingress.py:116"
-      ]
+      "evidence": []
     },
     {
       "name": "user_message_bytes",
       "value": 16384,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/model_ingress.py:43"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -156,10 +144,7 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/model_ingress.py:93-124",
-      "lumeri_runtime/model_ingress.py:345-438"
-    ],
+    "evidence": [],
     "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
   },
   "conformance": {

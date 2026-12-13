@@ -108,7 +108,7 @@ search at later starts until `luc_cli.py modules reset lumeri.library.search`.
 
 ## Held by
 
-`tests/test_luc_search_program.py`: the program reads each asset as the
+`test_luc_search_program.py` (1.1 source): the program reads each asset as the
 original does; an answer a search can give is the hits in the program's
 order, and seventeen that are not are breaks; a question the original refuses
 reaches no program; a library too large for one line is the original's and no

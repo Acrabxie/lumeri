@@ -99,12 +99,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:533-620",
-        "lumeri_runtime/official_luc.py:665-895",
-        "lumeri_runtime/official_luc.py:781-787",
-        "lumeri_runtime/luc_interface_gate.py:84-167"
-      ],
+      "evidence": [],
       "notes": "No aggregate startup deadline. Intended once per start with a fresh Host; repeat on a populated Host may refuse duplicate adapters/capabilities. Errors include unavailable and layer notice codes, while other index, Resolver and Host errors can escape. A rejected layer is discarded before loading its original. Safe mode ignores config and local folder, excludes layers and keeps only entries marked safe_mode. It can still use an accepted Official channel."
     }
   ],
@@ -129,7 +124,7 @@
     {
       "id": "profile-layers-keep-the-interface",
       "text": "The creator's activated layers on an Official Luc load only while the Luc keeps its interface (luc_interface_gate); otherwise the Official Luc loads as it shipped and a layer notice names the E_LUC_INTERFACE_* code and the layers.",
-      "test": "tests/test_luc_interface_gate.py::test_a_profile_layer_that_changes_a_sandboxed_lucs_files_leaves_it_as_it_shipped"
+      "test": null
     }
   ],
   "failure": {
@@ -137,10 +132,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/official_luc.py:349-379",
-      "lumeri_runtime/official_luc.py:764-895"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -150,19 +142,12 @@
   "known_deviations": [
     {
       "text": "Bootstrap catches selected LucError and distribution refusals. It is not a general exception boundary for arbitrary trusted Python adapter crashes.",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:770-780",
-        "lumeri_runtime/official_luc.py:812-853"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The older Official inventory and migration matrix are not membership or version authorities. The self-Luc inventory records removed native-tool references and outdated protocol/version/default-state claims; bootstrap uses the verified index and actual trusted bindings instead.",
-      "evidence": [
-        "docs/luc/self-luc-inventory.md:328-363",
-        "lumeri_runtime/official_luc.py:568-590",
-        "lumeri_runtime/official_luc.py:706-749"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

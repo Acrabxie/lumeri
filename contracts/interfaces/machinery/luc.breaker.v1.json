@@ -34,9 +34,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:83-102"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -64,9 +62,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:104-107"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -95,9 +91,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:109-122"
-      ],
+      "evidence": [],
       "notes": "No deadline. Serialized across threads and processes via directory flock. Each call increments, resetting to one when the hash differs."
     },
     {
@@ -121,9 +115,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:124-133"
-      ],
+      "evidence": [],
       "notes": "No deadline. First deletion returns true; repeat returns false without writing. Existing loaded fallback latches are not cleared; next start applies reset."
     }
   ],
@@ -133,39 +125,35 @@
       "name": "trip_after",
       "value": 3,
       "unit": "breaks",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:30-33"
-      ]
+      "evidence": []
     },
     {
       "name": "read_limit",
       "value": 262144,
       "unit": "bytes",
-      "evidence": [
-        "lumeri_runtime/luc_breaker.py:85-94"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "third-break-trips",
       "text": "Only the exact module and layered hash with at least three recorded breaks are held.",
-      "test": "tests/test_luc_modules.py::test_the_third_break_of_one_layered_version_trips_it"
+      "test": null
     },
     {
       "id": "new-hash-and-reset",
       "text": "A new hash starts at one; reset forgets only the selected module.",
-      "test": "tests/test_luc_modules.py::test_a_new_layered_version_starts_at_zero_and_reset_forgets"
+      "test": null
     },
     {
       "id": "unreadable-does-not-trip",
       "text": "Absent, unreadable, malformed or oversized input reports no trips.",
-      "test": "tests/test_luc_modules.py::test_a_file_that_does_not_read_trips_nothing"
+      "test": null
     },
     {
       "id": "derived-tripped-and-cross-process-lock",
       "text": "Readers derive tripped from breaks >= 3 and writers lock across processes.",
-      "test": "tests/test_luc_modules.py::test_breaker_derives_tripped_from_breaks_and_locks_across_processes"
+      "test": null
     }
   ],
   "failure": {
@@ -173,18 +161,11 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_breaker.py:61-147"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_luc_modules.py::test_a_file_that_does_not_read_trips_nothing",
-      "tests/test_luc_modules.py::test_a_new_layered_version_starts_at_zero_and_reset_forgets",
-      "tests/test_luc_modules.py::test_the_third_break_of_one_layered_version_trips_it",
-      "tests/test_luc_modules.py::test_breaker_derives_tripped_from_breaks_and_locks_across_processes"
-    ],
+    "tests": [],
     "notes": "Verified by unit and cross-process tests in test_luc_modules.py."
   },
   "known_deviations": [],

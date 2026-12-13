@@ -1,7 +1,7 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:timeline.http/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "area": "data",
   "title": "Governed timeline HTTP write",
   "summary": "One HTTP patch uses exact revision and execution authority around the timeline document vocabulary. Writes remain Lumeri-only and are not eligible replacement commits today.",
@@ -13,7 +13,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Holds Project integrity or trusted execution authority; replacing it requires Lumeri control.",
-    "decided": "today's code: lumeri_runtime/worker.py:1454-1561"
+    "decided": "today's code: worker.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -35,19 +35,15 @@
         "invalid_request",
         "timeline_patch_invalid",
         "project_revision_changed",
+        "timeline_edit_refused",
         "nothing_to_undo",
         "nothing_to_redo"
       ],
       "deadline_ms": null,
       "idempotency": "execution_id",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/worker.py:1458-1565",
-        "lumeri_runtime/worker.py:1567-1599",
-        "lumeri_runtime/worker.py:1608-1665",
-        "lumeri_runtime/worker.py:9456-9467"
-      ],
-      "notes": "No fixed request deadline is enforced at this route. HTTP 200 success, 202 approval pending, 409 stale/empty history/denied/cancelled and 500 other Gate failure. Invalid envelopes map to invalid_request. Pure patch vocabulary is iface:timeline.document/v1. Governance failure codes remain open; no guessed closed set. Successful new writes advance Project and Session revisions; exact durable replay does not. Undo/redo prechecks may prevent replay. Staged intent, Project document/revision files and effect-result journal are separate, not one atomic client_op_id commit."
+      "evidence": [],
+      "notes": "No fixed request deadline is enforced at this route. HTTP 200 success, 202 approval pending, 409 stale/empty history/denied/cancelled and 500 other Gate failure. Invalid envelopes map to invalid_request. Pure patch vocabulary is iface:timeline.document/v1. Governance failure codes remain open; no guessed closed set. Successful new writes advance Project and Session revisions; exact durable replay does not. Undo/redo prechecks may prevent replay. Staged intent, Project document/revision files and effect-result journal are separate, not one atomic client_op_id commit. A non-history patch sent at the current revision is first tried on a copy of the document; one that cannot apply (a transition across a gap, a clip that is not there) is refused with 409 timeline_edit_refused and its own message, before the Gate."
     }
   ],
   "events": [],
@@ -61,12 +57,12 @@
     {
       "id": "revision-and-replay",
       "text": "A successful governed patch advances the Project revision. An identical insert request replays without a second edit; undo/redo have a pre-gate availability limitation recorded below.",
-      "test": "tests/test_runtime_timeline_patch.py::test_exact_retry_replays_without_applying_the_patch_twice"
+      "test": null
     },
     {
       "id": "stale-refused",
       "text": "A fresh request naming a stale Project revision is refused with HTTP 409 before the Project changes.",
-      "test": "tests/test_runtime_timeline_patch.py::test_a_stale_revision_is_refused_before_the_project_changes"
+      "test": null
     }
   ],
   "failure": {
@@ -74,13 +70,7 @@
       "An unhandled exception, invalid output, or failed declared artifact check."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/worker.py:1458-1565",
-      "lumeri_runtime/execution.py:3062-3089",
-      "lumeri_runtime/execution.py:1234-1256",
-      "lumeri_runtime/execution.py:1771-1819",
-      "lumeri_runtime/worker.py:9226-9240"
-    ],
+    "evidence": [],
     "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
   },
   "conformance": {
@@ -91,49 +81,32 @@
   "known_deviations": [
     {
       "text": "The current broker serializes a document edit with its revision under a mutation lease, but writes document.json and project.json separately. It has no single crash-atomic client_op_id result-record commit. It is not yet eligible for replaceable writes under the self-Luc run gate.",
-      "evidence": [
-        "lumeri_runtime/projects.py:282-309"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "upsert_asset, segment_edit, duplicate_clip and remove_track are explicitly unported and refused. A replacement must not silently add them to this major.",
-      "evidence": [
-        "lumeri_runtime/timeline.py:107-121",
-        "lumeri_runtime/timeline.py:364-370"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The history byte target is not an absolute maximum: one newest snapshot is retained even if it alone exceeds 1048576 bytes.",
-      "evidence": [
-        "lumeri_runtime/timeline.py:790-796"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Track locked and muted are stored settings; apply_patch does not use locked as a write authorization check. Split also does not check the 4096 insertion ceiling.",
-      "evidence": [
-        "lumeri_runtime/timeline.py:862-883",
-        "lumeri_runtime/timeline.py:919-960",
-        "lumeri_runtime/timeline.py:1064-1070"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The execution journal stores immutable effect results separately from Project persistence. It does not make the Project document, revision and client_op_id result record one atomic commit.",
-      "evidence": [
-        "lumeri_runtime/governance.py:3120-3174",
-        "lumeri_runtime/execution.py:2109-2158"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Undo/redo availability is checked before Gate replay lookup. After undo consumes the final undo snapshot, an identical retry can return nothing_to_undo rather than replaying its successful receipt; redo has the symmetric limitation.",
-      "evidence": [
-        "lumeri_runtime/worker.py:1491-1524",
-        "lumeri_runtime/worker.py:1525-1534"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

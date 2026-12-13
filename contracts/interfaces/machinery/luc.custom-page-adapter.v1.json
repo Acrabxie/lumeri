@@ -59,9 +59,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:535-638"
-      ],
+      "evidence": [],
       "notes": "No deadline. create uses request_id scoped to capability+binding; replay of identical document returns current record, changed bytes conflict. load is naturally repeatable. Revision-bearing calls require current expected_revision. LucError during renderer dispatch becomes a returned status=error record, not a raised code. Records are lost at restart."
     },
     {
@@ -101,9 +99,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:535-638"
-      ],
+      "evidence": [],
       "notes": "No deadline. create uses request_id scoped to capability+binding; replay of identical document returns current record, changed bytes conflict. load is naturally repeatable. Revision-bearing calls require current expected_revision. LucError during renderer dispatch becomes a returned status=error record, not a raised code. Records are lost at restart."
     },
     {
@@ -145,9 +141,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:535-638"
-      ],
+      "evidence": [],
       "notes": "No deadline. create uses request_id scoped to capability+binding; replay of identical document returns current record, changed bytes conflict. load is naturally repeatable. Revision-bearing calls require current expected_revision. LucError during renderer dispatch becomes a returned status=error record, not a raised code. Records are lost at restart."
     },
     {
@@ -189,9 +183,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:535-638"
-      ],
+      "evidence": [],
       "notes": "No deadline. create uses request_id scoped to capability+binding; replay of identical document returns current record, changed bytes conflict. load is naturally repeatable. Revision-bearing calls require current expected_revision. LucError during renderer dispatch becomes a returned status=error record, not a raised code. Records are lost at restart."
     },
     {
@@ -233,9 +225,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:535-638"
-      ],
+      "evidence": [],
       "notes": "No deadline. create uses request_id scoped to capability+binding; replay of identical document returns current record, changed bytes conflict. load is naturally repeatable. Revision-bearing calls require current expected_revision. LucError during renderer dispatch becomes a returned status=error record, not a raised code. Records are lost at restart."
     }
   ],
@@ -245,17 +235,13 @@
       "name": "pages_per_host",
       "value": 256,
       "unit": "records",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:562-563"
-      ]
+      "evidence": []
     },
     {
       "name": "pages_per_session",
       "value": 64,
       "unit": "records",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:562-563"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -275,10 +261,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_custom.py:481-521",
-      "lumeri_runtime/luc_custom.py:535-638"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -288,10 +271,7 @@
   "known_deviations": [
     {
       "text": "Creation replay returns the record's current lifecycle state, not a durable original response. There is no cross-restart idempotency; records and request ids are in memory.",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:487-491",
-        "lumeri_runtime/luc_custom.py:555-571"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

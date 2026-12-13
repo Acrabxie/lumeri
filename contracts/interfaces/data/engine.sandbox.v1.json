@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "The sealed dispatcher, execution broker or sandbox is trusted integrity machinery.",
-    "decided": "today's code: lumeri_runtime/sandbox.py:159-175"
+    "decided": "today's code: sandbox.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -96,11 +96,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/sandbox.py:159-221",
-        "lumeri_runtime/sandbox.py:240-294",
-        "lumeri_runtime/sandbox.py:697-864"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced; the enclosing authorized sandbox profile supplies its execution ceiling. Profile supplies variable runtime/RSS/process/stdout/stderr limits; the monitor kills/reaps the process group on breach or cancellation. No shell/interpreter entrypoint. Native bytes, profile and callback serialization remain draft. Sandbox writes are not a staged atomic Project transaction."
     },
     {
@@ -166,10 +162,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/sandbox.py:310-460",
-        "lumeri_runtime/sandbox.py:493-529"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced; the enclosing authorized sandbox profile supplies its execution ceiling. Returns a sealed SandboxedCapabilityRunner, not an execution. When run, errors from run also apply. A proven pre-process refusal becomes SideEffectNotStartedError so the Gate releases it; an identical request replays that failure. Declared artifacts are hashed; stdout JSON must decode as one value with no NaN/Infinity. Opaque runner/profile/callback projections are draft."
     }
   ],
@@ -179,17 +172,13 @@
       "name": "error_evidence_bytes",
       "value": 4096,
       "unit": "bytes per stdout/stderr exception field",
-      "evidence": [
-        "lumeri_runtime/sandbox.py:88-102"
-      ]
+      "evidence": []
     },
     {
       "name": "profile_runtime_range",
       "value": "1..3600",
       "unit": "seconds, actual profile value is enforced",
-      "evidence": [
-        "lumeri_core/sandbox.py:45-48"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -204,9 +193,7 @@
       "An unhandled exception, invalid output, or failed declared artifact check."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/sandbox.py:159-175"
-    ],
+    "evidence": [],
     "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
   },
   "conformance": {
@@ -217,16 +204,12 @@
   "known_deviations": [
     {
       "text": "The backend is macOS-only; unsupported platform or missing system sandbox refuses instead of running unsandboxed.",
-      "evidence": [
-        "lumeri_runtime/sandbox.py:164-175"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Process failure stores bounded stderr but does not preserve stdout at the nonzero-exit branch; structured domain refusal data printed there may not reach the caller.",
-      "evidence": [
-        "lumeri_runtime/sandbox.py:287-293"
-      ],
+      "evidence": [],
       "test": null
     }
   ],
