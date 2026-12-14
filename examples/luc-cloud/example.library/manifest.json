@@ -1,0 +1,37 @@
+{
+  "compatibility": {
+    "runtime": ">=1.0.0 <2.0.0"
+  },
+  "format": "lumeri.luc.distribution/v1",
+  "host": {
+    "protocols": [
+      "lumeri-point-library/v1"
+    ],
+    "apis": {
+      "optional": [],
+      "required": [
+        "project.read"
+      ]
+    },
+    "capabilities": [],
+    "editable": "none",
+    "permissions": [
+      "project.read"
+    ]
+  },
+  "identity": {
+    "id": "com.example.point-library",
+    "version": "1.0.0"
+  },
+  "kind": "luc",
+  "metadata": {
+    "description": "Point Library data carried by the common Luc envelope.",
+    "display_name": "Example Point Library",
+    "tags": [
+      "example",
+      "library"
+    ]
+  },
+  "readme": "README.md",
+  "summary": "Example Point Library represented as a Luc protocol."
+}

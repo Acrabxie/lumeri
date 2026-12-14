@@ -1,0 +1,23 @@
+.nudge { display: flex; flex-direction: column; gap: 8px; padding: 12px; box-sizing: border-box; min-height: 100vh; }
+.nudge-note { margin: 0; color: var(--lumeri-outline, #899295); font-size: 13px; }
+.nudge-list { display: flex; flex-direction: column; gap: 8px; }
+.nudge-row {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px;
+  background: var(--lumeri-surface-high, #282b2c);
+  border-radius: var(--lumeri-shape-md, 12px); padding: 8px 8px 8px 12px;
+}
+.nudge-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nudge-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nudge-time {
+  color: var(--lumeri-on-surface-variant, #bfc8cb);
+  font: 11px/1.3 var(--lumeri-font-mono, ui-monospace, Menlo, monospace);
+}
+.nudge-button {
+  min-width: 32px; height: 32px; padding: 0 8px; border: 0; cursor: pointer;
+  border-radius: var(--lumeri-shape-sm, 8px);
+  background: var(--lumeri-surface-highest, #333637);
+  color: var(--lumeri-text, #e3e2e6); font: inherit;
+}
+.nudge-button:hover { background: var(--lumeri-primary-container, #004e5c); }
+.nudge-button:focus-visible { outline: 2px solid var(--lumeri-primary, #5fc6de); outline-offset: 1px; }
+.nudge-button:disabled { opacity: .38; cursor: default; }

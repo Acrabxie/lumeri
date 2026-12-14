@@ -1,0 +1,38 @@
+{
+  "format": "lumeri.luc.distribution/v1",
+  "kind": "luc",
+  "identity": {"id": "com.example.clip-nudge", "version": "1.0.0"},
+  "author": "Example Author",
+  "summary": "A Panel of its own: lists the clips on the timeline and moves one a second earlier or later.",
+  "readme": "README.md",
+  "compatibility": {"runtime": ">=1.1.0 <2.0.0"},
+  "host": {
+    "protocols": ["lumeri.panel/v2"],
+    "apis": {"required": ["project.view", "timeline.edit"], "optional": []},
+    "permissions": ["project.read", "project.write", "ui.mount"],
+    "editable": {"target_types": ["timeline_clip"], "properties": ["clip.placement"], "areas": ["timeline"]},
+    "capabilities": [
+      {
+        "id": "panel.clip-nudge",
+        "protocol": "lumeri.panel/v2",
+        "description": "Lists the clips on the timeline and moves one a second earlier or later.",
+        "surface": "sandboxed-frame",
+        "title": {
+          "zh-CN": "片段微移", "zh-TW": "片段微移", "en": "Clip Nudge", "es": "Ajuste de clips", "fr": "Décalage de clips",
+          "de": "Clips verschieben", "ja": "クリップ微調整", "ko": "클립 미세 이동", "pt": "Ajuste de clipes", "ar": "تحريك المقاطع"
+        },
+        "icon": "M4 7.5h16M4 12h10M4 16.5h16M17 9.5l2.5 2.5-2.5 2.5",
+        "document": {
+          "html": "panel/nudge.html",
+          "scripts": ["panel/nudge.js"],
+          "styles": ["panel/nudge.css"]
+        },
+        "size": {"width": 22, "height": 50, "min_width_px": 220, "min_height_px": 180},
+        "bridge": {
+          "calls": ["project.view", "timeline.edit"],
+          "events": ["project.changed", "locale.changed", "theme.changed"]
+        }
+      }
+    ]
+  }
+}
