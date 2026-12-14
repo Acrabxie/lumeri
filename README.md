@@ -66,7 +66,7 @@ not where it ends.
 | | What it is | Where |
 |---|---|---|
 | **Lumeri Video** | From an idea to an editable timeline. Session, plan, media, preview and timeline in one project. | [video.lumeri.io](https://video.lumeri.io/) |
-| **Lumeri Quanta** | The next-gen PPT: scenes that play, wait, branch and remember, kept in a local-first `.qua` file. The [format](quanta/) is public domain. | [quanta.lumeri.io](https://quanta.lumeri.io/) |
+| **Lumeri Quanta** (frozen) | Frozen in December 2026. It was the next-gen PPT: scenes that play, wait, branch and remember, kept in a local-first `.qua` file. The [format](quanta/) stays public domain. | [quanta.lumeri.io](https://quanta.lumeri.io/) |
 | **Lumeri CLI** | `luvi` and `luqu`: the same local runtime from a terminal, with the work streaming past as it happens. | [cli.lumeri.io](https://cli.lumeri.io/) |
 | **Lumeri Store** | Skills, point libraries and workflows their makers chose to publish. | [skills.lumeri.io](https://skills.lumeri.io/) |
 | **Docs** | Guides for creators, references for developers and integrations. | [docs.lumeri.io](https://docs.lumeri.io/) |
