@@ -42,26 +42,32 @@ def compress(audio: np.ndarray, *, threshold: float = -20.0,
     """
     audio = np.asarray(audio, dtype=np.float32)
     threshold_lin = 10 ** (threshold / 20.0)
-    attack_coeff = np.exp(-1.0 / (attack_ms / 1000.0 * sr)) if attack_ms > 0 else 0.0
-    release_coeff = np.exp(-1.0 / (release_ms / 1000.0 * sr)) if release_ms > 0 else 0.0
+    attack_samples = (attack_ms / 1000.0) * sr
+    release_samples = (release_ms / 1000.0) * sr
+    attack_coeff = float(np.exp(-1.0 / attack_samples)) if attack_samples > 0 else 0.0
+    release_coeff = float(np.exp(-1.0 / release_samples)) if release_samples > 0 else 0.0
 
     flat = audio.ravel()
+    finite_mask = np.isfinite(flat)
     envelope = np.zeros(len(flat), dtype=np.float32)
     env = 0.0
     for i in range(len(flat)):
-        level = abs(flat[i])
+        if not finite_mask[i]:
+            envelope[i] = env
+            continue
+        level = abs(float(flat[i]))
         coeff = attack_coeff if level > env else release_coeff
         env = coeff * env + (1 - coeff) * level
         envelope[i] = env
 
     gain = np.ones_like(envelope)
-    above = envelope > threshold_lin
+    above = finite_mask & (envelope > threshold_lin)
     if above.any():
         over_db = 20 * np.log10(np.maximum(envelope[above], 1e-10)) - threshold
         reduction_db = over_db * (1 - 1 / ratio)
         gain[above] = 10 ** (-reduction_db / 20.0)
 
-    result = flat * gain
+    result = np.where(finite_mask, flat * gain, flat)
     return np.clip(result.reshape(audio.shape), -1, 1).astype(np.float32)
 
 

@@ -1,0 +1,8 @@
+{
+  "format": "lumeri.workflow/v1",
+  "name": "project-outline",
+  "operations": [
+    {"id": "read-snapshot", "kind": "project.read"},
+    {"id": "summarize", "kind": "text.summarize", "input": "read-snapshot"}
+  ]
+}

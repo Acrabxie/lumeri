@@ -1,0 +1,30 @@
+{
+  "format": "lumeri.luc.distribution/v1",
+  "kind": "luc",
+  "identity": {"id": "com.example.documentary-editor", "version": "1.0.0"},
+  "author": "Example Author",
+  "summary": "A stand-in agent: an editor who cuts interviews and observational footage the way a documentary editor would.",
+  "readme": "README.md",
+  "compatibility": {"runtime": ">=1.1.0 <2.0.0"},
+  "host": {
+    "protocols": ["lumeri.agent/v1"],
+    "apis": {"required": [], "optional": []},
+    "permissions": ["agent.replace"],
+    "editable": "none",
+    "capabilities": [
+      {
+        "id": "agent.documentary-editor",
+        "protocol": "lumeri.agent/v1",
+        "description": "Cuts interviews and observational footage: finds the line that carries a scene, lets shots breathe, and asks before it removes what a person said.",
+        "surface": "agent",
+        "name": "documentary-editor",
+        "title": {
+          "zh-CN": "纪录片剪辑师", "zh-TW": "紀錄片剪輯師", "en": "Documentary editor", "es": "Editor documental",
+          "fr": "Monteur documentaire", "de": "Dokumentarfilm-Editor", "ja": "ドキュメンタリー編集者",
+          "ko": "다큐멘터리 편집자", "pt": "Editor de documentários", "ar": "محرر أفلام وثائقية"
+        },
+        "instructions": "AGENT.md"
+      }
+    ]
+  }
+}
