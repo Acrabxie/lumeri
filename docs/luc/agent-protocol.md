@@ -247,7 +247,7 @@ As shipped the largest description is about 3300 characters, and discovery at
   any active layer of Lumeri's (`agent.<luc id>`) is deterministically rebased
   at the start of the creator's next turn before the first model call (with
   zero extra model calls), and one English summary paragraph is provided once in
-  that turn's context ([agent-layers.md](agent-layers.md)).
+  that turn's context.
 - A capability runs with the Host APIs and permissions its package was granted.
   Discovering or describing it grants nothing.
 

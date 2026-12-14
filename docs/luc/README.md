@@ -11,8 +11,7 @@ Skills), [permissions.md](permissions.md) (what any Luc may declare, how a Luc
 that is not Lumeri's own is put on a machine, how a layer is put on a Luc, and
 what stays Lumeri's own),
 [agent.md](agent.md) (a Luc that Lumeri has reviewed standing in for Lumeri's
-agent), [agent-layers.md](agent-layers.md) (Lumeri changing its own Lucs with a
-layer of its own) and [distribution.md](distribution.md); how Lumeri ships its
+agent) and [distribution.md](distribution.md); how Lumeri ships its
 own Lucs (the Official channel) is described in the 1.1 source. The list of
 Official Lucs is
 `official_luc/REGISTRY`; complete Lucs from outside that list are

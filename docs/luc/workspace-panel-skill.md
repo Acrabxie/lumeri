@@ -73,8 +73,7 @@ same shape under either protocol.
 
 The capability may also name an `appearance`: a stylesheet and a table of the
 editor's words under `appearance/`, which the editor lays over its own. Lumeri's
-agent changes the editor's look this way ([agent-layers.md](agent-layers.md),
-"The editor's look").
+agent changes the editor's look this way.
 
 ### The editor page (Stage B, decided 2026-10-04)
 
@@ -273,8 +272,7 @@ A Panel hears only the events its manifest declares:
 
 A Panel that throws, or rejects a promise unhandled, while it starts (before
 `init` and five seconds after) is reported to the editor once, which may take
-back a change Lumeri's agent just made to it ([agent-layers.md](agent-layers.md),
-"A Panel that faults").
+back a change Lumeri's agent just made to it.
 
 Without pointer drag the Panel can still add context through
 `call("workspace.context", ref)`. The Official outline Panel does this on

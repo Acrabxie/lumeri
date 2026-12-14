@@ -196,7 +196,7 @@ agent core. When the creator's layers form a single line, `agent.<luc id>`
 lies on top of that line, waits for the creator whenever it overrides what
 those layers set, and steps aside at load time if it no longer fits the
 creator's layer changes; a change that runs code or needs more authority
-also waits for the creator ([agent-layers.md](agent-layers.md)).
+also waits for the creator.
 
 ## Permissions
 

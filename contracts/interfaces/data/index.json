@@ -321,7 +321,6 @@
       "status": "luc",
       "end_state": "official-only",
       "interfaces": [
-        "iface:lumenframe2.renderer/v1",
         "iface:lumenframe2.point2d/v1",
         "iface:lumenframe2.parameters/v1"
       ]
