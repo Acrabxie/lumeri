@@ -81,7 +81,7 @@
     try {
       await lumeri.call("timeline.edit", {
         op: "move_clip", clip_id: clip.id, track_id: clip.track_id,
-        start: Math.max(0, Math.round((Number(clip.start) + by) * 1000) / 1000), revision,
+        start: Math.max(0, Number(clip.start) + by), revision,
       });
     } catch {
       await draw();
