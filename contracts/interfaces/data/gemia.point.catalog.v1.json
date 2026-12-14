@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Trusted integrity and binding machinery remains controlled by Lumeri.",
-    "decided": "today's code: lumeri_runtime/luc_point_library_adapter.py:33-85"
+    "decided": "today's code: luc_point_library_adapter.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -33,9 +33,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:131-153"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Checks native name/version/semantic contract hash and read surface; injects exactly the native input/output schemas. Invalid pins/authority raise ValueError without a code."
     },
     {
@@ -75,9 +73,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:192-206"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Defaults op to catalog; create/adjust/apply refused before dispatch. Remaining package-specific outputs and Python ToolResult projection are draft. Never commits Project writes."
     }
   ],
@@ -95,10 +91,7 @@
       "Validation failure or an unavailable native dependency."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/luc_point_library_adapter.py:131-143",
-      "lumeri_runtime/native_luc_catalog.py:27-41"
-    ],
+    "evidence": [],
     "notes": "Unavailable optional native bindings are omitted and their protocols marked missing when the caller supplies a missing set; otherwise the factory error propagates. No alternate executable package is loaded."
   },
   "conformance": {
@@ -109,9 +102,7 @@
   "known_deviations": [
     {
       "text": "The binding depends on importing lumeri.point_library and a built-in vector-motion package; a Luc reference cannot supply a new native implementation.",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:201-206"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

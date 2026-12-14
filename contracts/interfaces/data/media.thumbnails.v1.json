@@ -13,7 +13,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "A replacement is code. It is one executable file of a Luc that holds engine.program, which Lumeri's review of its exact bytes grants, and it stands in for ffmpeg: the Runtime starts it with the same arguments, environment, working directory and sandbox profile, except that it may write only the session scratch, never the Project. It runs only on a machine with a sandbox (macOS today) (docs/luc/engine-programs.md).",
-    "decided": "today's code: lumeri_runtime/media_thumbnails.py:25-43; Acrab 2026-10-26: replaced by engine programs in the engine's own sandbox"
+    "decided": "today's code: media_thumbnails.py (1.1 source); Acrab 2026-10-26: replaced by engine programs in the engine's own sandbox"
   },
   "reach": {
     "permissions": [
@@ -40,9 +40,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:34-39"
-      ],
+      "evidence": [],
       "notes": "No local operation deadline is enforced. Choose max(0, min(duration-0.02, duration/16)); invalid or nonpositive duration gives zero."
     },
     {
@@ -78,9 +76,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:46-62"
-      ],
+      "evidence": [],
       "notes": "No local operation deadline is enforced. Returns native JPEG bytes or None; unreadable, over-limit and bad magic are cache misses. Base64 representation is proposed, not implemented."
     },
     {
@@ -113,9 +109,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:64-77"
-      ],
+      "evidence": [],
       "notes": "No local operation deadline is enforced. Current payload is bytes. JPEG magic and 1 MiB ceiling are checked, not a full decode. One cache-file rename is atomic; no Project revision/client_op_id commit."
     },
     {
@@ -170,9 +164,7 @@
       "deadline_ms": null,
       "idempotency": "execution_id",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:80-128"
-      ],
+      "evidence": [],
       "notes": "No local operation deadline is enforced. Returns sealed runner; FFmpeg grabs one frame scaled to width 176 into scratch thumb.jpg. Execution verifies the declared artifact and leaves Project revision unchanged. No durable Project write; runner projection is draft. program is the engine program a reviewed Luc brings for this module, or null; where it covers the run it runs first and the original runs the same request when it breaks."
     }
   ],
@@ -225,10 +217,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_agent_parts.py:464-479",
-        "lumeri_runtime/luc_engine_programs.py:251-285"
-      ],
+      "evidence": [],
       "notes": "Once per Session in a start: when the module's program broke (gate run), or when its Luc was left off for the module after three breaks (gate load). Codes: E_LUC_ENGINE_START, E_LUC_ENGINE_EXIT, E_LUC_ENGINE_RESULT, E_LUC_ENGINE_LIMIT, E_LUC_ENGINE_DEADLINE, E_LUC_ENGINE_CHANGED."
     }
   ],
@@ -237,17 +226,13 @@
       "name": "jpeg_bytes",
       "value": 1048576,
       "unit": "bytes",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:25-29"
-      ]
+      "evidence": []
     },
     {
       "name": "program_bytes",
       "value": 16777216,
       "unit": "bytes of the program's executable",
-      "evidence": [
-        "lumeri_runtime/luc_sandbox.py:46"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -259,7 +244,7 @@
     {
       "id": "clean-scratch-for-the-original",
       "text": "When the program breaks after writing in the session scratch, the scratch is restored to its state before the program ran, so the original sees none of what the program wrote.",
-      "test": "tests/test_luc_engine_programs.py::test_a_program_that_breaks_leaves_a_clean_scratch_for_the_original"
+      "test": null
     }
   ],
   "failure": {
@@ -270,34 +255,23 @@
       "its stdout or declared files are not what the original's would be: The declared thumb.jpg is a JPEG (it starts with FF D8 FF)."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/sandbox.py:445-491",
-      "lumeri_runtime/sandbox.py:759-775",
-      "lumeri_runtime/luc_engine_programs.py:133-203",
-      "lumeri_runtime/luc_engine_programs.py:251-285"
-    ],
+    "evidence": [],
     "notes": "The original runs the same request at once, and every request of this module for the rest of the start (luc_interactions.note_module_break); three breaks of the same bytes leave the Luc off for the module at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.media.thumbnails). The creator stopping the request is not a break: the program is stopped and nothing runs in its place."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_engine_programs.py"
-    ],
-    "notes": "tests/test_luc_engine_programs.py holds the load gate, which runs belong to which module, and, with real compiled programs in the media sandbox, an answer in place of FFprobe and FFmpeg, every way of breaking handing the same request to the original, the scratch-only fence, a stop that is not a break, and a real Worker whose measured facts are the program's until it breaks. The engine's own modules share that path; no engine subcommand is replaced by a real program in a test yet."
+    "tests": [],
+    "notes": "test_luc_engine_programs.py (1.1 source) holds the load gate, which runs belong to which module, and, with real compiled programs in the media sandbox, an answer in place of FFprobe and FFmpeg, every way of breaking handing the same request to the original, the scratch-only fence, a stop that is not a break, and a real Worker whose measured facts are the program's until it breaks. The engine's own modules share that path; no engine subcommand is replaced by a real program in a test yet."
   },
   "known_deviations": [
     {
       "text": "JPEG cache validation checks signature and size only; an accepted cache entry is not proof of successful image decoding.",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:42-43"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Python byte payloads have no JSON wire encoding today; base64 schemas are draft projections. Cache rename is not an atomic governed Project write.",
-      "evidence": [
-        "lumeri_runtime/media_thumbnails.py:57-77"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

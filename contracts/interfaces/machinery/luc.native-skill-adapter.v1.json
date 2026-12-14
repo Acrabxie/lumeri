@@ -42,9 +42,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:96-134"
-      ],
+      "evidence": [],
       "notes": "No deadline. Stable native Skill id, exact instruction/hash and tool dependencies must match. Schemas must equal Host-owned definitions. ValueError may escape compile."
     },
     {
@@ -78,9 +76,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:155-171"
-      ],
+      "evidence": [],
       "notes": "No deadline. Rereads source Markdown before invoking native build_bundle. effective_request defaults empty, has_video_context false, budget 5000. Native assembler/file exceptions propagate without LucError normalization."
     }
   ],
@@ -98,9 +94,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/native_skill_panel.py:118-171"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

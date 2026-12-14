@@ -7,7 +7,7 @@
   "summary": "Public delivery of signed Official channels and review receipts, with separate authenticated publisher-only operations. Envelope schemas contain no signing material.",
   "carrier": {
     "kind": "http",
-    "surface": "lumeri_runtime/luc_cloud/http.py /v1/luc/official"
+    "surface": "http.py (1.1 source) /v1/luc/official"
   },
   "replaceability": {
     "class": "lumeri-only",
@@ -36,10 +36,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:187-193",
-        "lumeri_runtime/luc_cloud/official.py:85-89"
-      ],
+      "evidence": [],
       "notes": "No deadline. Public signed-document bytes; HEAD also accepted."
     },
     {
@@ -65,10 +62,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:200-206",
-        "lumeri_runtime/luc_cloud/official.py:91-98"
-      ],
+      "evidence": [],
       "notes": "No deadline. Invalid/missing hash is not-found; consumer independently verifies pins."
     },
     {
@@ -94,10 +88,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:194-199",
-        "lumeri_runtime/luc_cloud/official.py:203-210"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -167,12 +158,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:63-70",
-        "lumeri_runtime/luc_cloud/official.py:117-164",
-        "lumeri_runtime/luc_cloud/official.py:222-240",
-        "lumeri_runtime/luc_cloud/official.py:274-291"
-      ],
+      "evidence": [],
       "notes": "No deadline. Publisher submits complete 1-256 Luc set; verifies Official identity/metadata, refuses downgrade or changed same-version bytes. Retrying creates a new sequence even for unchanged packages. Distribution/index and body-size errors may also propagate."
     },
     {
@@ -220,11 +206,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:71-79",
-        "lumeri_runtime/luc_cloud/official.py:166-201",
-        "lumeri_runtime/luc_cloud/official.py:294-311"
-      ],
+      "evidence": [],
       "notes": "No deadline. Re-review renews/replaces receipt for the same artifact hash. Canonical, receipt signing and body-size validation codes are transitive; this list is not closed."
     }
   ],
@@ -247,10 +229,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_cloud/official.py:117-124",
-      "lumeri_runtime/luc_cloud/official.py:166-201"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

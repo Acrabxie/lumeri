@@ -1,9 +1,10 @@
 # An agent part
 
-Lumeri's agent turn is a loop (`docs/luc/agent-loop.md`) and four parts it
-leans on. Each part is a module with its own interface, and each interface is
-of the sandboxed class (`docs/luc/interfaces.md`, rule 6): a replacement is
-code, and it runs only in the code sandbox.
+Lumeri's agent turn is a loop (`docs/luc/agent-loop.md`) and six parts it
+leans on. Each part is a module with its own interface, and each is agent
+core, class 2 (`reviewed`, `docs/luc/interfaces.md`, rule 6): a creator
+replaces it only whole, with a Luc Lumeri has reviewed, and no layer lies on
+it. The replacement is code, and it runs only in the code sandbox.
 
 | part | module | interface | what it answers |
 | --- | --- | --- | --- |
@@ -11,12 +12,17 @@ code, and it runs only in the code sandbox.
 | `guidance` | `lumeri.agent.guidance` | `iface:agent.guidance/v1` | how the model reads what the creator said mid-turn |
 | `conversation` | `lumeri.agent.conversation` | `iface:agent.conversation/v1` | what the stored conversation keeps of an interrupted turn, which messages a step reads, what the model reads of a tool's result |
 | `native-toolbox` | `lumeri.agent.native-toolbox` | `iface:agent.native-toolbox/v1` | tools of its own, beside the Official set |
+| `toolbox` | `lumeri.agent.toolbox` | `iface:agent.toolbox/v1` | which of the assembled tools the agent is handed, in what order |
+| `use-skill` | `lumeri.agent.use-skill` | `iface:agent.use-skill/v1` | which ready Skills and Workflows `use_skill` lists, and what the agent reads of a Skill |
 
 The originals are the Runtime's own functions, and each answers whenever no
 Luc does. The original toolbox is one tool, `update_plan`: the model states
 the steps of the creator's request and how far each has come, reads that back,
 and the editor is handed the plan with the call's result; it changes nothing
-in the Project. When the conversation outgrows the 80 messages a step reads,
+in the Project. The toolbox the agent is handed is assembled once a start:
+the native toolbox, the three wrappers, `use_skill` and, outside safe mode,
+`luc_layer`; `use_skill` lists every ready Skill and Workflow and reads one
+whole. When the conversation outgrows the 80 messages a step reads,
 the original turn has the model summarize what leaves the window (one model
 step with no tools) and reads the summary, then everything after it
 (`iface:agent.conversation/v1`, `compaction`); the full conversation stays on
@@ -42,7 +48,7 @@ A capability of protocol `lumeri.agent.part/v1` names the part and the program:
 - The Luc asks for `agent.loop`, which Lumeri's review of its exact bytes
   grants; without the review it is refused (`E_LUC_REVIEW_REQUIRED`). A part
   shapes the creator's turn as a loop does, so it is the same permission.
-- `part` is one of the four above. A Luc brings one program a part
+- `part` is one of the six above. A Luc brings one program a part
   (`E_LUC_PART_CONFLICT`). With two Lucs answering for the same part, neither
   runs and the original answers.
 - `executable` and `platforms` are as for an agent loop: a file of the Luc, at
@@ -78,10 +84,16 @@ Each answer must come within 10 seconds; a line is at most 4 MiB.
 | `request-window` | `_fitted_window` | `conversation` | a suffix starting at a user message; each message as given or, for a tool result that is not the newest message, the let_go result; it must fit. Or refuse `agent_request_too_large`, which refuses the step |
 | `native-toolbox` | `toolbox_for` | `product_id` | at most 16 tool declarations: a lowercase name of at most 48 characters that is not one of the Runtime's own (`luc_discover`, `luc_describe`, `luc_invoke`, `use_skill`), an English description of at most 1024 characters, an object JSON Schema of at most 16 KiB |
 | `native-toolbox` | `call` | `tool`, `arguments` | an object of at most 64 KiB, or refuse `tool_refused`. The Runtime checks the arguments against the declared schema before it asks |
+| `toolbox` | `choose_tools` | `tools`: the declaration of every assembled tool, in Lumeri's order | the names of the tools the agent is handed, in its order: each at most once, each one offered; fewer, or none, is an answer |
+| `use-skill` | `list_skills` | `skills`: each ready Skill and Workflow's `name`, `kind` (`skill` or `workflow`) and `description` | the names `use_skill` lists, in its order: each at most once, each one offered; with none, the agent has no `use_skill` |
+| `use-skill` | `read_skill` | `skill`, and `answer`: what Lumeri reads of it, `{skill, instructions}` | that answer unchanged, or `{skill, instructions}` for the same Skill with instructions in English, 1 to 4800 characters, read as one result of at most 6000 |
 
-The toolbox is asked once a start. A tool of a program answers from its
-arguments alone: it makes no host call, so it can neither read nor change the
-Project.
+The native toolbox, the toolbox and the listing are asked once a start, when
+the toolbox is built; a Skill's reading at each read of a Skill. A Workflow is
+never asked: what the agent reads of one stays Lumeri's. A call too large for
+one line (a toolbox of very many tools) is the original's, and that is not a
+break. A tool of a program answers from its arguments alone: it makes no host
+call, so it can neither read nor change the Project.
 
 ## When the program breaks
 
@@ -91,10 +103,15 @@ list, measures too many windows, or ends, is stopped. The original answers
 the same call, so the turn goes on as Lumeri's own code would carry it. A tool
 of the program's toolbox is answered by the original's tool of the same name
 (`update_plan`); one the original does not have is refused with
-`E_LUC_PART_BROKE`. The next start's toolbox is the original's.
+`E_LUC_PART_BROKE`. A toolbox or a listing that breaks leaves the agent the
+assembled toolbox, with every ready Skill listed; a reading that breaks is
+Lumeri's own answer. The toolbox is then built again, with the original
+answering for that part.
 
 For the rest of that start the original answers for that part, and each
-Session hears `luc.module_fell_back` once (`module` is the part's module,
+Session hears `luc.module_fell_back` once: the Session of a call whose part
+broke at once, and, since the toolbox is built without a Session, every
+Session at its turn (`module` is the part's module,
 `gate: "run"`, with the code: `E_LUC_PART_START`, `E_LUC_PART_PROTOCOL`,
 `E_LUC_PART_ACTION`, `E_LUC_PART_RESULT`, `E_LUC_PART_LIMIT`,
 `E_LUC_PART_DEADLINE`, `E_LUC_PART_EXIT`, `E_LUC_PART_CHANGED`). Three breaks
@@ -111,19 +128,30 @@ part, whether the original or a Luc answers.
   `model_window`, or a loop program decides, no summary is made or read: the
   program windows the conversation as stored.
 - Stopping the turn does not stop a program mid-answer; the deadline ends it.
+- A `toolbox` program chooses among the assembled tools only: it cannot add,
+  rename or reword one. A tool of its own comes from the `native-toolbox`
+  part.
+- The editor's Skills panel shows every Skill and Workflow as Lumeri reads
+  them, not a program's listing.
 
 ## Held by
 
-`tests/test_luc_agent_parts.py`: the load gate refuses a part without the
+`test_luc_agent_parts.py` (1.1 source): the load gate refuses a part without the
 review, a part that is not one, and two programs for one part; the Runtime
 accepts exactly the answers the table allows; a real Worker with programs that
 answer as Lumeri does sends the same model requests and keeps the same
 conversation; what a program answers is what the model reads; a break leaves
 the original answering for the rest of the start, said once and counted; a
-program's tool reaches the agent; a fitting refusal ends the turn as a message
-too long; and a fenced process answers over the pipe and reads no file.
+program's tool reaches the agent; a toolbox is some of the assembled tools in
+the program's order, a listing some of the ready Skills, a Skill's reading
+Lumeri's own or English within a Skill's bound; a call too large for a line is
+the original's and no break; on a real Worker the tools and Skills a program
+chooses and words are what the model reads, and a reading that breaks is
+Lumeri's own, said once and counted once; a fitting refusal ends the turn as a
+message too long; and a fenced process answers over the pipe and reads no
+file. Every part is switched on, off and broken on a real Worker.
 
-`tests/test_agent_plan_and_compaction.py`: the original's plan reaches the
+`test_agent_plan_and_compaction.py` (1.1 source): the original's plan reaches the
 editor and refuses a plan the creator could not follow; a conversation that
 outgrew the window is summarized once, read from the summary word for word
 after it, with nothing dropped on disk and no editor event; a summary that

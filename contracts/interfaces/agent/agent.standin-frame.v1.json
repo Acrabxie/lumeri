@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "The non-removable frame and the authority checks protect agent.replace; reviewed layers replace instruction text only.",
-    "decided": "Acrab, 2026-10-24; self-Luc spec v0.3 (2026-10-18); today's code: lumeri_runtime/luc_agent.py:50-73"
+    "decided": "Acrab, 2026-10-24; self-Luc spec v0.3 (2026-10-18); today's code: luc_agent.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -50,9 +50,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:50-73"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced; this is a synchronous in-process call."
     },
     {
@@ -87,9 +85,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:114-147"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced. ValueError also rejects invalid surface/name/title/path, empty or overlong instructions and excessive authority; Host translates validation exceptions into its own load refusals. This contract does not invent codes for those exceptions."
     },
     {
@@ -121,9 +117,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:153-166"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced; this is a synchronous in-process call."
     }
   ],
@@ -133,17 +127,14 @@
       "name": "instruction_bytes",
       "value": 2400,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/luc_agent.py:46",
-        "lumeri_runtime/luc_agent.py:136-141"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "frame-and-bounds-kept",
       "text": "The complete stand-in prompt is the Runtime frame followed by reviewed text, with the original product, max_tokens and max_cost_micros.",
-      "test": "tests/test_luc_agent.py::test_a_reviewed_luc_stands_in_inside_lumeris_frame_and_bounds"
+      "test": null
     }
   ],
   "failure": {
@@ -151,17 +142,12 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_agent.py:50-73",
-      "lumeri_runtime/luc_agent.py:114-166"
-    ],
+    "evidence": [],
     "notes": "Compile failures are handled by the Host load gate; runtime text changes become E_LUC_AGENT_CHANGED, then Worker fallback. The frame itself has no replacement seam."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_agent.py::test_a_reviewed_luc_stands_in_inside_lumeris_frame_and_bounds"
-    ],
+    "tests": [],
     "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
   },
   "known_deviations": [],

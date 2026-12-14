@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/publish-result-v1.schema.json",
+  "title": "Luc Cloud Publish Result v1",
+  "type": "object",
+  "required": ["publish_format", "status", "package", "artifact_role", "integrity", "published_at_utc", "authority", "parent"],
+  "properties": {
+    "publish_format": {"const": "lumeri.luc.cloud.publish-result/v1"},
+    "status": {"const": "published"},
+    "package": {"type": "object", "required": ["owner", "package_name", "version"], "properties": {"owner": {"type": "string"}, "package_name": {"type": "string"}, "version": {"type": "string"}}, "additionalProperties": false},
+    "artifact_role": {"enum": ["luc", "extension"]},
+    "integrity": {"type": "object", "required": ["source_hash", "manifest_hash", "artifact_hash", "artifact_size_bytes"], "properties": {"source_hash": {"$ref": "#/$defs/hash"}, "manifest_hash": {"$ref": "#/$defs/hash"}, "artifact_hash": {"$ref": "#/$defs/hash"}, "artifact_size_bytes": {"type": "integer", "minimum": 1}}, "additionalProperties": false},
+    "published_at_utc": {"type": "string", "format": "date-time"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "parent": {"oneOf": [{"type": "null"}, {"type": "object"}]}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "authority": {"type": "object", "required": ["authority_format", "mode", "granted_by_cloud"], "properties": {"authority_format": {"const": "lumeri.luc.cloud.authority-metadata/v1"}, "mode": {"const": "declaration_only"}, "granted_by_cloud": {"const": false}}, "additionalProperties": true}
+  }
+}

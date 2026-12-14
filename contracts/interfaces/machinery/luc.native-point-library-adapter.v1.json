@@ -45,10 +45,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:82-104",
-        "lumeri_runtime/luc_point_library_adapter.py:131-165"
-      ],
+      "evidence": [],
       "notes": "No deadline. Exact name/version/hash and native-point-library-read surface required; schemas are Host-owned. With a library field, the layer's catalog and verification are read from its package files and held to a .lup's rules and to English, and their digest is recorded. Binding/surface/schema mismatches raise ValueError, which the Host loads as E_LUC_CAPABILITY_INVALID; a layer the agent could not read is E_LUC_LANGUAGE."
     },
     {
@@ -73,9 +70,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:188-190"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -110,10 +105,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:167-182",
-        "lumeri_runtime/luc_point_library_adapter.py:192-198"
-      ],
+      "evidence": [],
       "notes": "No deadline. create/adjust/apply explicitly refuse as ToolRefused; other op values are delegated via asyncio.run to the native package, or with a layer to the native package carrying the layer's version, catalog and verification, re-read and checked against the digest taken at load (E_LUC_LIBRARY_CHANGED). Native dispatch errors/results depend on lumeri and are not closed by this adapter."
     }
   ],
@@ -123,12 +115,12 @@
     {
       "id": "no-write-entry",
       "text": "create, adjust and apply cannot reach native rendering or edit execution through this adapter.",
-      "test": "tests/test_official_luc_point_library.py::test_point_library_read_adapter_does_not_open_native_render_execution"
+      "test": null
     },
     {
       "id": "layer-is-data",
       "text": "A layer's library is data the native read answers with; the binding to native code, and its pins, stay as they shipped.",
-      "test": "tests/test_luc_library_layer.py::test_a_layer_that_rebinds_the_library_to_other_code_is_left_off"
+      "test": null
     }
   ],
   "failure": {
@@ -136,24 +128,17 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_point_library_adapter.py:131-198"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_official_luc_point_library.py",
-      "tests/test_luc_library_layer.py"
-    ],
-    "notes": "The layer tests ran for this change (tests/test_luc_library_layer.py). Structural checking does not establish live availability."
+    "tests": [],
+    "notes": "The layer tests ran for this change. Structural checking does not establish live availability."
   },
   "known_deviations": [
     {
       "text": "The public descriptor advertises catalog and describe, but invoke blocks only three write op names and otherwise delegates to native dispatch. The native package remains a required trust boundary.",
-      "evidence": [
-        "lumeri_runtime/luc_point_library_adapter.py:188-198"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -1,24 +1,27 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:project.document/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "area": "data",
   "title": "Project document envelope",
-  "summary": "One persisted document.json carries timeline, Quanta, composition and storyboard sections. project.json is a separate Runtime governance descriptor. Missing product documents read as a deterministic default.",
+  "summary": "One persisted document.json carries timeline, Quanta, composition and storyboard sections. project.json is a separate Runtime governance descriptor. Missing product documents read as a deterministic default. A reviewed Luc may replace whole the document a new Project starts with (its timeline).",
   "carrier": {
     "kind": "file",
-    "surface": "document.json"
+    "surface": "document.json",
+    "notes": "Original: lumeri_runtime.project_document:default_document, read for any Project with no document.json; Lumeri's own create writes no document. Replacement, for a new Project's start: a lumeri.module.program/v1 capability with module lumeri.project.document naming an executable file of its Luc, which runs in the agent loop's sandbox (luc_sandbox), one process, when the editor creates a Project (POST /projects), before the Project's mutation lease. It answers one tool-program call {\"v\": 1, \"kind\": \"call\", \"tool\": \"starting_document\", \"arguments\": {}} with {\"v\": 1, \"kind\": \"result\", \"model\": <the document>}. The Runtime checks it (checked_document) and writes Lumeri's form of it as document.json before project.json, so every reader of the Project sees the same document. A Project an import creates never asks. Only the timeline is a program's; Quanta, the composition and the storyboard are held to Lumeri's own default until their modules can check them. The program holds module.replace only by Lumeri's review of its Luc's bytes (docs/luc/module-programs.md)."
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "Holds Project integrity or trusted execution authority; replacing it requires Lumeri control.",
-    "decided": "today's code: lumeri_runtime/project_document.py:17-35"
+    "class": "reviewed",
+    "why": "It holds the creator's work, class 2: replaced only whole, with Lumeri's review; no layer lies on it, so nothing patches part of it and loses work.",
+    "decided": "Acrab 2026-12-05: class 2, docs/luc/interfaces.md rule 6 (was lumeri-only); a new Project's start replaced whole by a reviewed Luc, docs/luc/module-programs.md"
   },
   "reach": {
-    "permissions": [],
+    "permissions": [
+      "module.replace"
+    ],
     "host_apis": [],
     "editable": "none",
-    "notes": "Trusted Runtime seam, not an additional grant to a creator Luc."
+    "notes": "The program reads only its request line, which carries nothing of the creator's. It holds no credential, file, socket or Host API; the Runtime checks its answer and writes the Project."
   },
   "operations": [
     {
@@ -37,11 +40,27 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/project_document.py:22-35",
-        "lumeri_runtime/project_document.py:48-100"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
+    },
+    {
+      "name": "starting_document",
+      "effect": "none",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "$contract": "contracts/interfaces/data/project.document.v1.json#/definitions/document"
+      },
+      "errors": [],
+      "deadline_ms": 10000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Asked of a reviewed Luc's program once per Project the editor creates; the Runtime writes what it answers. ACTION_DEADLINE_SECONDS bounds the program. Without a program, no document is written and default_document answers every read."
     }
   ],
   "events": [],
@@ -51,29 +70,63 @@
       "id": "one-envelope",
       "text": "Timeline, Quanta, composition and shotlist share one Project document; their own modules own their vocabularies.",
       "test": null
+    },
+    {
+      "id": "lumeris-own-writes-no-document",
+      "text": "Without a program, a new Project is created with no document.json and reads as default_document.",
+      "test": null
+    },
+    {
+      "id": "a-start-lumeri-keeps",
+      "text": "A program's starting document is the envelope's keys and no others, its schema and version, a timeline in apply_patch's stored form with a format set_timeline_format accepts, no clips and no duration, and Lumeri's own Quanta, composition and storyboard; anything else is a break.",
+      "test": null
+    },
+    {
+      "id": "lumeris-own-default-passes",
+      "text": "Lumeri's own default document is a starting document a program may give, byte for byte.",
+      "test": null
+    },
+    {
+      "id": "written-at-create",
+      "text": "The editor's create writes Lumeri's form of the program's document before the descriptor, at revision 0; a Project an import creates asks no program.",
+      "test": null
+    },
+    {
+      "id": "no-refusal",
+      "text": "A starting document has no refusal: any refusal, or any answer but a result, is a break.",
+      "test": null
+    },
+    {
+      "id": "original-for-the-rest-of-the-start",
+      "text": "A program that breaks leaves the Project as Lumeri's own creates it, and every new Project for the rest of the start; the break is counted once.",
+      "test": null
     }
   ],
   "failure": {
     "break": [
-      "An unhandled exception, invalid output, or failed declared artifact check."
+      "the program cannot be placed, or its bytes are not the ones its Luc loaded with",
+      "it does not start, ends, or answers late (ACTION_DEADLINE_SECONDS), or with more than a line",
+      "its answer is not one JSON object {\"v\": 1, \"kind\": \"result\", \"model\": {...}}",
+      "its document is not one Lumeri keeps (the invariant a-start-lumeri-keeps)"
     ],
-    "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/project_document.py:17-35"
-    ],
-    "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
+    "fallback": "original",
+    "evidence": [],
+    "notes": "The Project is created as Lumeri's own creates it, with no document, and so is every new Project for the rest of the start (luc_interactions.note_module_break); three breaks of the same bytes leave the Luc off for the module at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.project.document). No Session exists at create, so none hears luc.module_fell_back; luc_cli.py modules shows the fallback."
   },
   "conformance": {
-    "status": "planned",
+    "status": "partial",
     "tests": [],
-    "notes": "Contract schema checking is available; replacement conformance is not wired at this seam."
+    "notes": "test_luc_module_program.py (1.1 source) holds the check of a program's starting document, every way of breaking leaving Lumeri's own create, and, with real compiled programs in the sandbox and on a real Worker through POST /projects: a start the program gives, an import that asks no program, and a break counted once with Lumeri's own for the rest of the start. The envelope schema itself is not checked against stored documents."
   },
   "known_deviations": [
     {
       "text": "The envelope has deterministic defaults but ProjectRepository does not enforce this schema on arbitrary stored documents. Legacy or incomplete stored objects can be read unchanged.",
-      "evidence": [
-        "lumeri_runtime/projects.py:319-340"
-      ],
+      "evidence": [],
+      "test": null
+    },
+    {
+      "text": "Only the timeline of a starting document is a program's: Quanta, the composition and the storyboard have no Runtime check yet, so a program must give Lumeri's own default for each.",
+      "evidence": [],
       "test": null
     }
   ],

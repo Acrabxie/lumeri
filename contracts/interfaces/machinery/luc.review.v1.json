@@ -1,13 +1,13 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:luc.review/v1",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "area": "machinery",
   "title": "Review receipt file and verification",
-  "summary": "A .luc.review JSON document beside one creator artifact authenticates review of its exact identity and artifact bytes. Verification uses the pinned Official signing keys with a distinct domain prefix; the server alone signs.",
+  "summary": "A .review JSON document beside one creator artifact authenticates Lumeri's review of its exact identity and artifact bytes: a Luc that asks for a reviewed permission, or (Acrab, 2026-12-02) any creator's layer on one of Lumeri's Lucs. Verification uses Lumeri's own pinned review keys (not the Official channel key) with a distinct domain prefix per kind; the server alone signs.",
   "carrier": {
     "kind": "file",
-    "surface": "<artifact>.luc.review; lumeri_runtime.luc_review"
+    "surface": "<artifact>.luc.review; <registry>/layer-reviews/<artifact hash>.json; lumeri_runtime.luc_review"
   },
   "replaceability": {
     "class": "lumeri-only",
@@ -49,6 +49,9 @@
           },
           {
             "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/verified_review"
+          },
+          {
+            "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/verified_layer_review"
           }
         ]
       },
@@ -61,10 +64,8 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:159-176"
-      ],
-      "notes": "No deadline. Absent file returns None; unreadable, linked, oversized or invalid receipt refuses. Retrying rereads the file and current time."
+      "evidence": [],
+      "notes": "No deadline. Absent file returns None; unreadable, linked, oversized or invalid receipt refuses. A layer's file is checked as a layer review, a Luc's as a Luc review. Retrying rereads the file and current time."
     },
     {
       "name": "verify_review",
@@ -105,10 +106,8 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:101-156"
-      ],
-      "notes": "No deadline. public_keys defaults to Official pinned keys. Verifier checks signatures, payload fields, exact artifact and withdrawal, then returns only permissions known to this Runtime."
+      "evidence": [],
+      "notes": "No deadline. public_keys defaults to PINNED_REVIEW_KEYS, Lumeri's review key (key id b9021751508cd9e4, made on lumeri-web-1 2026-12-02), never the channel key. Verifier checks signatures, payload fields, exact artifact and withdrawal, then returns only permissions known to this Runtime."
     },
     {
       "name": "sign_review",
@@ -154,10 +153,171 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:68-98"
-      ],
+      "evidence": [],
       "notes": "No deadline. Permissions must be unique reviewed permissions declared by the artifact. With reviewed_at omitted, retry can sign a different timestamp."
+    },
+    {
+      "name": "verify_layer_review",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "artifact": {
+            "description": "Verified LucArtifact of kind extension."
+          },
+          "document": {
+            "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/envelope"
+          },
+          "public_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "now": {
+            "description": "Optional aware datetime."
+          }
+        },
+        "required": [
+          "document",
+          "artifact"
+        ]
+      },
+      "output": {
+        "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/verified_layer_review"
+      },
+      "errors": [
+        "E_LUC_REVIEW_INVALID",
+        "E_LUC_REVIEW_MISMATCH",
+        "E_LUC_REVIEW_WITHDRAWN",
+        "E_LUC_REVIEW_EXPIRED"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "No deadline. Same keys as verify_review, signed over the layer prefix; the payload names the layer's identity, artifact hash and its extends (base Luc and base source hash)."
+    },
+    {
+      "name": "sign_layer_review",
+      "effect": "none",
+      "input": {
+        "type": "object",
+        "properties": {
+          "artifact": {
+            "description": "Verified LucArtifact of kind extension."
+          },
+          "private_key": {
+            "description": "Server-owned Ed25519PrivateKey handle, never serialized."
+          },
+          "valid_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "reviewed_at": {
+            "description": "Optional aware datetime."
+          }
+        },
+        "required": [
+          "artifact",
+          "private_key",
+          "valid_days"
+        ]
+      },
+      "output": {
+        "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/envelope"
+      },
+      "errors": [
+        "E_LUC_REVIEW_KIND",
+        "E_LUC_REVIEW_PERIOD"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Server only: the Official review route (with the review key, not the channel key) or sign_luc_review.py (1.1 source) beside the seed. A layer review grants no permission."
+    },
+    {
+      "name": "keep_layer_review",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "artifact": {
+            "description": "Verified LucArtifact of kind extension."
+          },
+          "registry_root": {
+            "type": "string"
+          },
+          "document": {
+            "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/envelope"
+          }
+        },
+        "required": [
+          "registry_root",
+          "document",
+          "artifact"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "Path of the kept receipt."
+      },
+      "errors": [
+        "E_LUC_REVIEW_INVALID",
+        "E_LUC_REVIEW_MISMATCH",
+        "E_LUC_REVIEW_WITHDRAWN",
+        "E_LUC_REVIEW_EXPIRED"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Verifies first, then writes <registry>/layer-reviews/<artifact hash>.json atomically. The folder reader keeps each reviewed folder layer's receipt here."
+    },
+    {
+      "name": "stored_layer_review",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "artifact": {
+            "description": "Verified LucArtifact of kind extension."
+          },
+          "registry_root": {
+            "type": "string"
+          },
+          "now": {
+            "description": "Optional aware datetime."
+          }
+        },
+        "required": [
+          "registry_root",
+          "artifact"
+        ]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$contract": "contracts/interfaces/machinery/luc.review.v1.json#/definitions/verified_layer_review"
+          }
+        ]
+      },
+      "errors": [
+        "E_LUC_REVIEW_INVALID",
+        "E_LUC_REVIEW_MISMATCH",
+        "E_LUC_REVIEW_WITHDRAWN",
+        "E_LUC_REVIEW_EXPIRED"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Checked again at every start for every creator's layer of an activation profile, config or Lumeri's agent on Lumeri's Luc."
     }
   ],
   "events": [],
@@ -166,17 +326,13 @@
       "name": "receipt_bytes",
       "value": 16384,
       "unit": "bytes",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:38-40"
-      ]
+      "evidence": []
     },
     {
       "name": "signing_max_days",
       "value": 366,
       "unit": "days",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:78-84"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -188,7 +344,22 @@
     {
       "id": "signing-period",
       "text": "Signing permits 1..366 whole days and only requested reviewed permissions.",
-      "test": "tests/test_luc_agent.py::test_a_receipt_covers_only_what_the_manifest_declares_and_only_for_a_while"
+      "test": null
+    },
+    {
+      "id": "period-checked-on-reading",
+      "text": "Reading a review, a Luc's or a layer's, applies the period again: one longer than 366 days, ending before it begins, or dated more than five minutes ahead of this device's clock is E_LUC_REVIEW_INVALID; one whose end has passed is E_LUC_REVIEW_EXPIRED.",
+      "test": null
+    },
+    {
+      "id": "creator-layer-on-lumeri-reviewed",
+      "text": "Where a layer asks Lumeri's review (luc_local.lumeri_layer_target; Acrab, 2026-12-05: only a class-2 Luc, which takes no layer, or a Luc of Lumeri's no contract names), it lies there only with an in-date layer review of its exact bytes, from the folder, an activation profile, config or Lumeri's agent; Lumeri's own agent layer (origin lumeri-agent, those bytes) needs none.",
+      "test": null
+    },
+    {
+      "id": "review-key-not-channel-key",
+      "text": "Reviews verify only against PINNED_REVIEW_KEYS; a document signed by the Official channel key, or over another kind's prefix, is no review.",
+      "test": null
     }
   ],
   "failure": {
@@ -196,31 +367,17 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/luc_review.py:101-176"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_agent.py::test_a_receipt_covers_only_what_the_manifest_declares_and_only_for_a_while"
-    ],
+    "tests": [],
     "notes": "Existing tests listed here were inspected, not run for this documentation task. The area checker validates the contract files; it does not exercise runtime behavior."
   },
   "known_deviations": [
     {
-      "text": "Signing caps review duration, but verify_review does not reapply MAX_REVIEW_DAYS and does not reject reviewed_at in the future when the end date has not passed.",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:138-150"
-      ],
-      "test": null
-    },
-    {
       "text": "Withdrawal is a Runtime-shipped hash set, currently empty, rather than an online revocation lookup.",
-      "evidence": [
-        "lumeri_runtime/luc_review.py:15-17",
-        "lumeri_runtime/luc_review.py:40-42"
-      ],
+      "evidence": [],
       "test": null
     }
   ],
@@ -244,7 +401,7 @@
         "signature",
         "key_id"
       ],
-      "description": "Base64url canonical JSON payload and Ed25519 signature over the distinct review prefix; no example key or signature.",
+      "description": "Base64url canonical JSON payload and Ed25519 signature over the distinct review prefix of its kind (Luc or layer); no example key or signature.",
       "additionalProperties": false
     },
     "payload": {
@@ -304,6 +461,67 @@
       },
       "required": [
         "permissions",
+        "reviewed_at",
+        "valid_until",
+        "key_id"
+      ],
+      "additionalProperties": false
+    },
+    "layer_payload": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "lumeri.luc.layer-review/v1"
+        },
+        "identity": {
+          "$contract": "docs/luc/schemas/artifact-manifest-v1.schema.json#/properties/identity"
+        },
+        "artifact_hash": {
+          "type": "string"
+        },
+        "extends": {
+          "type": "object"
+        },
+        "reviewed_at": {
+          "type": "string"
+        },
+        "valid_until": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "identity",
+        "artifact_hash",
+        "extends",
+        "reviewed_at",
+        "valid_until"
+      ],
+      "description": "Canonical decoded layer receipt payload, signed over lumeri.luc-layer-review/v1.",
+      "additionalProperties": false
+    },
+    "verified_layer_review": {
+      "type": "object",
+      "properties": {
+        "artifact_hash": {
+          "type": "string"
+        },
+        "extends": {
+          "type": "object"
+        },
+        "reviewed_at": {
+          "type": "string"
+        },
+        "valid_until": {
+          "type": "string"
+        },
+        "key_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_hash",
+        "extends",
         "reviewed_at",
         "valid_until",
         "key_id"

@@ -1,13 +1,13 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:luc.hub-http/v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "area": "machinery",
   "title": "Luc Hub web and App HTTP boundary",
   "summary": "Serve public/owner package pages and bearer-only App upload/reviewer routes over LucHub. Browser forms and App bearer calls use distinct authentication and proof boundaries.",
   "carrier": {
     "kind": "http",
-    "surface": "lumeri_runtime/luc_cloud/hub_site.py:HubSite.handle /api/v1 and browser routes; lumeri_runtime/luc_hub_upload.py:publish_local_luc"
+    "surface": "hub_site.py:HubSite (1.1 source).handle /api/v1 and browser routes; luc_hub_upload.py:publish_local_luc (1.1 source)"
   },
   "replaceability": {
     "class": "lumeri-only",
@@ -80,9 +80,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:543-570"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Requires configured sessions.bearer callback. Missing callback returns 404; cross-origin request 403, absent/invalid bearer 401. HEAD is normalized to GET."
     },
     {
@@ -158,10 +156,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:543-563",
-        "lumeri_runtime/luc_cloud/hub_site.py:592-612"
-      ],
+      "evidence": [],
       "notes": "No route deadline. 201 on publication; optional name query is normalized. Inherits Hub/Cloud validation errors, so list is not closed. Re-uploading same version refuses; response does not make a private or in-review version publicly listed."
     },
     {
@@ -277,10 +272,8 @@
       "deadline_ms": 30000,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_hub_upload.py:31-177"
-      ],
-      "notes": "App-side publisher for POST /api/v1/lucs: verifies a single regular non-symlink .luc in the local Lucs folder against MAX_LOCAL_LUC_BYTES and the target or current Runtime platform, checks HTTPS or loopback Hub origin, sends Bearer token with no redirect following, redacts credentials from errors, and validates the 201 receipt. Remote 4xx E_LUC_* error payloads returned by POST /api/v1/lucs are redacted via clean and raised as LucHubUploadError (lumeri_runtime/luc_hub_upload.py:158-168), so the error union is draft."
+      "evidence": [],
+      "notes": "App-side publisher for POST /api/v1/lucs: verifies a single regular non-symlink .luc in the local Lucs folder against MAX_LOCAL_LUC_BYTES and the target or current Runtime platform, checks HTTPS or loopback Hub origin, sends Bearer token with no redirect following, redacts credentials from errors, and validates the 201 receipt. Remote 4xx E_LUC_* error payloads returned by POST /api/v1/lucs are redacted via clean and raised as LucHubUploadError (luc_hub_upload.py (1.1 source)), so the error union is draft."
     },
     {
       "name": "GET /api/v1/console",
@@ -302,10 +295,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:571-578",
-        "lumeri_runtime/luc_cloud/hub_site.py:614-619"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Non-reviewer is not-found, not forbidden. Full console nested projection needs a schema; only its access boundary is defined here."
     },
     {
@@ -335,11 +325,202 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:571-578",
-        "lumeri_runtime/luc_cloud/hub.py:331-349"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Reviewer-only; repeated handling preserves handled state. Missing report and non-reviewer are both 404."
+    },
+    {
+      "name": "GET /api/v1/lucs/{handle}/{name}",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "x-lumeri-platform": {
+            "type": "string",
+            "default": "desktop"
+          }
+        },
+        "required": [
+          "handle",
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "owned": {
+            "type": "boolean"
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "listed_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latest_version": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "handle",
+          "name",
+          "version",
+          "owned",
+          "visibility",
+          "versions"
+        ]
+      },
+      "errors": [
+        "E_LUC_HUB_ORIGIN",
+        "E_LUC_HUB_NOT_FOUND",
+        "E_LUC_HUB_METHOD",
+        "E_LUC_HUB_SIGNIN",
+        "E_LUC_HUB_PLATFORM"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "No route deadline. Bearer required. Owners see all versions; non-owners see listed versions only and unlisted/private packages return 404 E_LUC_HUB_NOT_FOUND."
+    },
+    {
+      "name": "GET /api/v1/lucs/{handle}/{name}/{version}",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "x-lumeri-platform": {
+            "type": "string",
+            "default": "desktop"
+          }
+        },
+        "required": [
+          "handle",
+          "name",
+          "version"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "platforms": {
+            "type": "array"
+          },
+          "artifact_hash": {
+            "type": "string"
+          },
+          "download": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "name",
+          "version",
+          "kind",
+          "platforms",
+          "artifact_hash",
+          "download"
+        ]
+      },
+      "errors": [
+        "E_LUC_HUB_ORIGIN",
+        "E_LUC_HUB_NOT_FOUND",
+        "E_LUC_HUB_METHOD",
+        "E_LUC_HUB_SIGNIN",
+        "E_LUC_HUB_PLATFORM",
+        "E_LUC_HUB_PLATFORM_MISMATCH"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "No route deadline. Enforces listing visibility and X-Lumeri-Platform compatibility (404 E_LUC_HUB_PLATFORM_MISMATCH)."
+    },
+    {
+      "name": "GET /api/v1/lucs/{handle}/{name}/{version}/download",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "x-lumeri-platform": {
+            "type": "string",
+            "default": "desktop"
+          }
+        },
+        "required": [
+          "handle",
+          "name",
+          "version"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "description": "Raw .luc bytes with application/vnd.lumeri.luc+zip Content-Type and Content-Disposition attachment header."
+      },
+      "errors": [
+        "E_LUC_HUB_ORIGIN",
+        "E_LUC_HUB_NOT_FOUND",
+        "E_LUC_HUB_METHOD",
+        "E_LUC_HUB_SIGNIN",
+        "E_LUC_HUB_PLATFORM",
+        "E_LUC_HUB_PLATFORM_MISMATCH"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "No route deadline. Streams artifact bytes for the requested listed or owned version after verifying X-Lumeri-Platform."
     },
     {
       "name": "GET /",
@@ -368,9 +549,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -400,9 +579,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -432,9 +609,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -464,9 +639,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -496,9 +669,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -528,9 +699,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -560,9 +729,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -592,9 +759,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -624,9 +789,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -656,9 +819,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -688,9 +849,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:276-357"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Viewer-aware Hub access; absent/private addresses are indistinguishable to a non-owner. HTML or redirected page except raw/download bytes. Route-specific HTML representation is deliberately draft; path/query parameters follow the cited route. HEAD is normalized to GET; body suppression belongs to the HTTP transport."
     },
     {
@@ -711,12 +870,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-306"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Authenticated session proof; clears browser session cookie. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     },
     {
@@ -740,12 +894,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:680-705"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Optional name query; JSON upload location or localized error. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     },
     {
@@ -769,12 +918,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-678"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Claim immutable handle or show validation error. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     },
     {
@@ -798,12 +942,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:316-320"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Reviewer-only handling; redirect to reviews. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     },
     {
@@ -834,12 +973,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:482-539"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Readable version only; anonymous proof is a site-signed time stamp, authenticated proof is session-bound. Invalid/old proof returns 403. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     },
     {
@@ -872,12 +1006,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:339-340"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Owner-only visibility change. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     },
     {
@@ -916,12 +1045,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:247-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:303-340",
-        "lumeri_runtime/luc_cloud/hub_site.py:664-722",
-        "lumeri_runtime/luc_cloud/hub_site.py:466-478"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Browser POST checks same-origin when provided; signed-in changes require session proof. Reviewer-only; rejected decision requires note. HTML/redirect representation and complete transitive failure vocabulary are still draft."
     }
   ],
@@ -949,24 +1073,17 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_cloud/hub_site.py:217-256",
-      "lumeri_runtime/luc_cloud/hub_site.py:543-563"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
     "tests": [],
-    "notes": "Existing tests listed here were inspected, not run for this documentation task. The area checker validates the contract files; it does not exercise runtime behavior."
+    "notes": "API detail and download routes are verified in test_luc_pkg_hub_and_cli.py (1.1 source); existing web routes are covered by test_luc_hub_site.py (1.1 source)."
   },
   "known_deviations": [
     {
       "text": "Browser and App failures have different shapes: browser forms use HTML or message-only JSON in several paths, while App errors include stable codes. Replacements must preserve the selected route's behavior rather than assume a single envelope.",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/hub_site.py:252-256",
-        "lumeri_runtime/luc_cloud/hub_site.py:592-605",
-        "lumeri_runtime/luc_cloud/hub_site.py:688-705"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/version-list-v1.schema.json",
+  "title": "Luc Cloud Version List v1",
+  "type": "object",
+  "required": ["version_list_format", "owner", "package_name", "versions"],
+  "properties": {
+    "version_list_format": {"const": "lumeri.luc.cloud.version-list/v1"},
+    "owner": {"type": "string"},
+    "package_name": {"type": "string"},
+    "versions": {"type": "array", "items": {"type": "object", "required": ["owner", "package_name", "version", "artifact_role", "source_hash", "artifact_hash", "published_at_utc", "compatibility", "protocols", "capabilities", "parent"], "properties": {"version": {"type": "string"}, "artifact_role": {"enum": ["luc", "extension"]}, "source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "artifact_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "parent": {"type": ["object", "null"]}}, "additionalProperties": true}}
+  },
+  "additionalProperties": false
+}

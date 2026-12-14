@@ -50,9 +50,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:226-360"
-      ],
+      "evidence": [],
       "notes": "No deadline. Returns false for no original, non-Panel, stale page hash, mixed protocols, or original resolve/load refusal. First successful report counts one break and latches; repeat returns same answer without recount. A Panel of a Luc with no layers that fills a workspace role (iface:editor.placement/v1) gives the module back instead, when its page hash is current and the role's own Panel is loaded: the answer names the role's own Luc and the other Luc as its one layer, tripped false, and nothing is counted by the breaker."
     },
     {
@@ -76,9 +74,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:373-378"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -107,9 +103,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:361-364"
-      ],
+      "evidence": [],
       "notes": "The Worker passes it to workspace_catalog, panel_document and panel_call so a broken role Panel is neither placed nor served."
     },
     {
@@ -134,9 +128,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:366-371"
-      ],
+      "evidence": [],
       "notes": "Called only after fall_back answered fell_back true for the same capability id."
     },
     {
@@ -175,9 +167,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:90-146"
-      ],
+      "evidence": [],
       "notes": "No deadline. First latch returns true, repeat false; does not itself increment persistent breaker. Worker counts under lumeri.agent.instructions using the artifact_hash."
     },
     {
@@ -197,9 +187,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:148-153"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -227,9 +215,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:380-395"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     }
   ],
@@ -239,10 +225,7 @@
       "payload": {
         "$contract": "contracts/interfaces/machinery/luc.fallback.v1.json#/definitions/event"
       },
-      "evidence": [
-        "lumeri_runtime/worker.py:6407-6420",
-        "lumeri_runtime/worker.py:8238-8277"
-      ]
+      "evidence": []
     }
   ],
   "bounds": [],
@@ -255,17 +238,17 @@
     {
       "id": "shipped-panel",
       "text": "A valid fault restores the exact shipped Panel and repeated reports do not count it twice.",
-      "test": "tests/test_luc_modules.py::test_a_broken_layered_panel_falls_back_to_the_outline_as_it_shipped"
+      "test": null
     },
     {
       "id": "seat-gives-way",
       "text": "Another Luc's Panel that breaks in a role gives the module back to the role's own Panel; a page from before gives nothing back, and repeated reports give the same answer and count no break.",
-      "test": "tests/test_luc_workspace_roles.py::test_a_panel_from_the_folder_fills_a_role_its_profile_names_and_gives_it_back_when_it_breaks"
+      "test": null
     },
     {
       "id": "seat-needs-its-own",
       "text": "Without the role's own Panel loaded a broken role Panel gives nothing back, and the editor's own view takes over.",
-      "test": "tests/test_luc_workspace_roles.py::test_a_broken_panel_gives_nothing_back_when_the_roles_own_panel_is_not_there"
+      "test": null
     }
   ],
   "failure": {
@@ -273,41 +256,27 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_interactions.py:226-378",
-      "lumeri_runtime/worker.py:8087-8132"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_luc_modules.py::test_a_broken_layered_panel_falls_back_to_the_outline_as_it_shipped",
-      "tests/test_luc_modules.py::test_layered_official_skill_and_library_fall_back_on_runtime_break_and_trip_after_three",
-      "tests/test_luc_workspace_roles.py::test_a_panel_from_the_folder_fills_a_role_its_profile_names_and_gives_it_back_when_it_breaks"
-    ],
+    "tests": [],
     "notes": "Verified across Panels, Skills, Workflows, Point Libraries, Tool Programs, and workspace roles."
   },
   "known_deviations": [
     {
       "text": "Notices are best effort. Panel and agent payloads differ; event-store failure does not prevent the original from answering.",
-      "evidence": [
-        "lumeri_runtime/worker.py:6407-6420",
-        "lumeri_runtime/worker.py:8245-8257"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "A role Panel's break holds for the start only and is not counted by luc_breaker, so the same Panel fills the role again at the next start and may break again; a layered Official Panel's breaks trip it after three.",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:330-360"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "A role Panel whose Luc has layers of its own first falls back to its Luc as shipped; if that page breaks too, the editor's own view takes over rather than the role's own Panel.",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:316-329"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

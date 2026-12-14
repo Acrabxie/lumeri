@@ -7,7 +7,7 @@
   "summary": "Authenticated account namespace metadata, immutable two-phase publication, source inspection and update assessment. The service supplies bytes and declared authority, never Runtime grants or activation.",
   "carrier": {
     "kind": "http",
-    "surface": "lumeri_runtime/luc_cloud/http.py:LucCloudHandler /v1/luc"
+    "surface": "http.py:LucCloudHandler (1.1 source) /v1/luc"
   },
   "replaceability": {
     "class": "lumeri-only",
@@ -47,9 +47,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:52-62"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Public readiness of this process only; HEAD is also accepted."
     },
     {
@@ -88,10 +86,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:88-102",
-        "lumeri_runtime/luc_cloud/service.py:62-114"
-      ],
+      "evidence": [],
       "notes": "No route deadline. 201 creates a new temporary upload on each retry; metadata schema uses package_name, mapped to HTTP query name. Canonical verifier and store errors also propagate. This does not publish or grant local authority."
     },
     {
@@ -126,12 +121,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:103-107",
-        "lumeri_runtime/luc_cloud/http.py:231-237",
-        "lumeri_runtime/luc_cloud/service.py:116-153",
-        "lumeri_runtime/luc_cloud/store.py:114-157"
-      ],
+      "evidence": [],
       "notes": "No route deadline. 201 commits an immutable version. Consumes upload in finally even after a rejected publish attempt. Retry of consumed upload returns not-found; re-uploading same version refuses immutable version. Additional canonical, parent, metadata and store codes are not closed here."
     },
     {
@@ -165,9 +155,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:120-128"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Authenticated namespace read; HEAD omits body. Input-validation and metadata-verification codes may additionally propagate."
     },
     {
@@ -201,9 +189,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:127-129"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Same authenticated namespace read and HEAD behavior; transitive validator codes are not closed."
     },
     {
@@ -241,9 +227,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:145-148"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Immutable version record; validates stored artifact/metadata consistency through service.inspect. Additional verifier errors may propagate."
     },
     {
@@ -285,9 +269,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:150-158"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Does not install or activate locally. Additional record verification errors may propagate."
     },
     {
@@ -325,10 +307,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:159-161",
-        "lumeri_runtime/luc_cloud/service.py:278-280"
-      ],
+      "evidence": [],
       "notes": "No route deadline. JSON projection of canonical verified manifest; additional verifier errors may propagate."
     },
     {
@@ -387,10 +366,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:162-164",
-        "lumeri_runtime/luc_cloud/service.py:282-289"
-      ],
+      "evidence": [],
       "notes": "No route deadline; inert source-tree metadata. Additional verifier errors may propagate."
     },
     {
@@ -433,10 +409,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:165-170",
-        "lumeri_runtime/luc_cloud/service.py:291-325"
-      ],
+      "evidence": [],
       "notes": "No route deadline. UTF-8 text or Base64 data, render_policy plain_text_no_html. Additional verifier errors may propagate."
     },
     {
@@ -475,10 +448,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:172-174",
-        "lumeri_runtime/luc_cloud/service.py:327-335"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Missing README is not-found; non-UTF-8 README refuses. Additional verifier errors may propagate."
     },
     {
@@ -525,9 +495,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:108-119"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Namespace-scoped search with optional filters, not Hub public search. Metadata-validation errors may propagate."
     },
     {
@@ -582,9 +550,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:130-144"
-      ],
+      "evidence": [],
       "notes": "No route deadline. Repeat extension_source_hash query key; metadata and authority comparison only. PINNED preserves candidate assessment; no local state changes. Transitive store/validator errors may propagate."
     }
   ],
@@ -594,10 +560,7 @@
       "name": "request-bytes",
       "value": 536870912,
       "unit": "bytes",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/service.py:79-80",
-        "lumeri_runtime/luc_cloud/http.py:208-229"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -622,10 +585,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_cloud/auth.py:15-76",
-      "lumeri_runtime/luc_cloud/store.py:114-157"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -635,17 +595,12 @@
   "known_deviations": [
     {
       "text": "Publish consumes its upload on failure as well as success; an HTTP client cannot safely retry the same upload id as if commit had a persistent idempotency receipt.",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/service.py:116-153"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "HTTP routes catch unexpected exceptions as E_LUC_CLOUD_INTERNAL, but service/Python exceptions and transitive validator codes are not yet a complete closed error vocabulary.",
-      "evidence": [
-        "lumeri_runtime/luc_cloud/http.py:176-185",
-        "lumeri_runtime/luc_cloud/service.py:837-845"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/artifact-role-v1.schema.json",
+  "title": "Luc Artifact Role v1",
+  "type": "string",
+  "enum": ["luc", "extension"]
+}

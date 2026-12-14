@@ -92,7 +92,7 @@ runs in `compatibility.platforms`:
 The phone has less than a computer: it has no media engine yet, so a Luc
 whose required Host APIs need the engine is not installed there
 (`E_LUC_API_REQUIRED`). Mark such a Luc `["desktop"]`. What the phone offers
-is in the Android Luc protocol v0.1 (`docs/android-luc-protocol-v0.1.html` in
+is in the Android Luc protocol v0.1 (`android-luc-protocol-v0.1.html` (1.1 source) in
 the App's repository, which is not public yet).
 
 **Not live yet** — on the hub (section 6): the desktop App adds only Lucs for
@@ -100,7 +100,7 @@ desktop and the Android App only Lucs for Android; adding one for another
 platform is refused before it is stored (`422 E_LUC_PLATFORM`), and search
 shows the Lucs for the asker's platform. Whether a Luc with no `platforms`
 counts for every platform or for desktop alone is still Acrab's decision; the
-hub has a switch for either (`hub.md`, not in this repository). Until it is
+hub has a switch for either (`hub.md`, 1.1 source). Until it is
 decided, write `platforms`.
 
 ## 4. Permissions
@@ -175,9 +175,9 @@ the upload page.
 **Not live yet** — adding from inside the App: the Runtime can send a Luc
 from the `lucs` folder to the hub for the signed-in person
 (`POST /runtime/v1/luc/hub/publish`), checking its declared platforms first,
-but no App screen offers it yet (`hub.md`, not in this repository).
+but no App screen offers it yet (`hub.md`, 1.1 source).
 
-What the hub does not do yet is in `hub.md` (not in this repository).
+What the hub does not do yet is in `hub.md` (1.1 source).
 
 ## 7. Read next
 
@@ -188,8 +188,8 @@ What the hub does not do yet is in `hub.md` (not in this repository).
 | Know what reaches the agent, and how | [agent-protocol.md](agent-protocol.md) |
 | Stand in for Lumeri's agent | [agent.md](agent.md) |
 | Everything a Luc may declare | [permissions.md](permissions.md) |
-| The hub: handles, review, reports | `hub.md` (not in this repository) |
-| How Lumeri's own Lucs are shipped | `official-channel.md` (not in this repository) |
+| The hub: handles, review, reports | `hub.md` (1.1 source) |
+| How Lumeri's own Lucs are shipped | `official-channel.md` (1.1 source) |
 
 Laying a Luc over one of Lumeri's own modules, so it changes or replaces that
 module and Lumeri goes back to the original when the layer is removed or

@@ -46,9 +46,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:560-610"
-      ],
+      "evidence": [],
       "notes": "No deadline. Checks short handle, description/title, nonempty bounded Markdown and 1..32 uses references, records text hash and Host-owned empty input/object output. ValueError maps at Host load."
     },
     {
@@ -79,9 +77,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:612-620"
-      ],
+      "evidence": [],
       "notes": "No deadline. Reads the same package text and checks its pin. Resource/size errors can raise plain ValueError before hash comparison."
     }
   ],
@@ -99,9 +95,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_workspace.py:603-620"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -111,9 +105,7 @@
   "known_deviations": [
     {
       "text": "Instruction reads may raise ValueError for malformed or oversized changed text rather than E_LUC_SKILL_CHANGED; there is no generic Skill run fallback here.",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:593-619"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

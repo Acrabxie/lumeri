@@ -60,7 +60,7 @@
       "module": "lumeri.agent.use-skill",
       "inventory": "A5 use_skill",
       "status": "luc",
-      "end_state": "official-only",
+      "end_state": "replaceable",
       "interfaces": [
         "iface:agent.use-skill/v1"
       ]
@@ -69,7 +69,7 @@
       "module": "lumeri.agent.toolbox",
       "inventory": "A6 Agent toolbox assembly",
       "status": "luc",
-      "end_state": "official-only",
+      "end_state": "replaceable",
       "interfaces": [
         "iface:agent.toolbox/v1"
       ]

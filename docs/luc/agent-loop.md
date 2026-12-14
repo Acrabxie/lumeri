@@ -5,7 +5,7 @@ order, and stop when it answers, when the creator stops it, or when it repeats
 itself. The decisions in that loop are one module, `lumeri.agent.loop`, with
 one interface, `iface:agent.loop/v1`
 (`contracts/interfaces/agent/agent.loop.v1.json`). Its original is the
-Runtime's own code (`lumeri_runtime/agent_turn.py`), and it decides whenever
+Runtime's own code (`agent_turn.py`, 1.1 source), and it decides whenever
 no Luc does.
 
 A Luc may bring a program that decides instead: protocol
@@ -15,7 +15,8 @@ Lumeri's own loop would make. The program never sees a credential, a file or
 the network.
 
 The parts the loop leans on (fitting the request, wording guidance, keeping
-the conversation, the native toolbox) are modules of their own; a program
+the conversation, the native toolbox, the toolbox the agent is handed, and
+`use_skill`) are modules of their own; a program
 answers for one of them under the same permission, over
 `lumeri.agent.part/v1` (`agent-parts.md`).
 
@@ -95,8 +96,12 @@ The Runtime keeps the conversation. A program that wants to send less of it
 sends a shorter window; it cannot change or add a message. A model step that
 the Runtime refuses or that fails (budget, sign-in, no model), or that was sent
 and whose answer is never confirmed (`model_result_unconfirmed`), ends the turn
-without asking the program; none of these is a break. After the third identical call running the
-Runtime ends the turn itself (`doom_loop`), whatever the program would decide.
+without asking the program; none of these is a break. (Lumeri's own loop
+first cuts a newest tool result that no request can hold, to half and half
+again; while a program decides, that refusal ends the turn.) After the third
+identical call running, or the third identical round of two or three calls
+each answered as the time before, the Runtime ends the turn itself
+(`doom_loop`), whatever the program would decide.
 
 Each answer must come within 10 seconds; the model and the tools run outside
 that clock. When the turn ends or the creator stops it, the Runtime closes the
@@ -126,12 +131,12 @@ same file leave its Luc off at later starts until
 
 ## Held by
 
-`tests/test_luc_agent_loop.py`: a real Worker with the model scripted; a
+`test_luc_agent_loop.py` (1.1 source): a real Worker with the model scripted; a
 program that decides as Lumeri does produces the same model requests, events
 and conversation; every way of breaking hands the turn back without asking
 anything twice; the Runtime accepts exactly the answers the contract allows;
 and the sandbox denies files, writes, network, environment and every system
-setting but the page size. Where `scripts/build_codex_loop.sh` has built it,
+setting but the page size. Where `build_codex_loop.sh` (1.1 source) has built it,
 the same file runs a program derived from Codex's turn loop (a crate,
 `codex-rs/lumeri-loop`, in a Codex checkout): it decides a whole turn in the
 sandbox with the same model requests, events and conversation as Lumeri's own

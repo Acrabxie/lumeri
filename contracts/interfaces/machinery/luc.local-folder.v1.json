@@ -42,9 +42,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:119-121"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     },
     {
@@ -86,9 +84,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:124-155"
-      ],
+      "evidence": [],
       "notes": "No deadline. Refusal codes are returned in a mapping, not raised. Unknown protocols are reserved as well as the explicitly reserved table."
     },
     {
@@ -155,10 +151,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:181-213",
-        "lumeri_runtime/luc_local.py:216-356"
-      ],
+      "evidence": [],
       "notes": "No deadline. Retry rechecks folder/config and imports same identities naturally. Other verifier, review and Registry codes are returned as refused rows; this list is not closed. Newest semantic version wins; sorted filename breaks equal-version ties. Existing disabled state carries forward; an explicit switch wins. The Registry import is a side effect even though this is called a reader."
     }
   ],
@@ -168,18 +161,13 @@
       "name": "folder-files",
       "value": 64,
       "unit": "files",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:62-63",
-        "lumeri_runtime/luc_local.py:187-198"
-      ]
+      "evidence": []
     },
     {
       "name": "artifact-bytes",
       "value": 33554432,
       "unit": "bytes",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:62-63"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -196,7 +184,7 @@
     {
       "id": "platform-before-registry-import",
       "text": "A local Luc or folder layer targeting another platform is refused with E_LUC_PLATFORM before being imported into the Local Registry.",
-      "test": "tests/test_luc_platform.py::test_local_folder_layer_platform_refusal_does_not_install_into_registry"
+      "test": null
     }
   ],
   "failure": {
@@ -204,10 +192,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_local.py:59-99",
-      "lumeri_runtime/luc_local.py:158-173"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

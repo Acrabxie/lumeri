@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/update-status-v2.schema.json",
+  "title": "Luc Cloud Update Status v2",
+  "type": "object",
+  "required": [
+    "update_format", "owner", "package_name", "pinned_version", "status",
+    "candidate_status", "candidate", "runtime_version", "runtime_version_source",
+    "local_pin", "attached_extension_source_hashes", "extension_assessments",
+    "available_versions", "authority_diff", "requires_reauthorization", "activation_changed"
+  ],
+  "properties": {
+    "update_format": {"const": "lumeri.luc.cloud.update-status/v2"},
+    "owner": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+    "package_name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"},
+    "pinned_version": {"$ref": "#/$defs/version"},
+    "status": {"enum": ["UP_TO_DATE", "UPDATE_AVAILABLE", "PINNED", "INCOMPATIBLE", "REBASE_REQUIRED", "REAUTH_REQUIRED", "PINNED_VERSION_NOT_FOUND"]},
+    "candidate_status": {"type": ["string", "null"], "enum": ["UP_TO_DATE", "UPDATE_AVAILABLE", "INCOMPATIBLE", "REBASE_REQUIRED", "REAUTH_REQUIRED", null]},
+    "candidate": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/versionSummary"}]},
+    "runtime_version": {"$ref": "#/$defs/version"},
+    "runtime_version_source": {"enum": ["caller", "server_analysis_default"]},
+    "local_pin": {"type": "boolean"},
+    "attached_extension_source_hashes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/hash"}},
+    "extension_assessments": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/extensionUnavailable"}, {"$ref": "#/$defs/extensionAssessment"}]}},
+    "available_versions": {"type": "array", "items": {"$ref": "#/$defs/versionSummary"}},
+    "authority_diff": {"$ref": "#/$defs/authorityDiff"},
+    "requires_reauthorization": {"type": "boolean"},
+    "activation_changed": {"const": false}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringArray": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "versionSummary": {
+      "type": "object",
+      "required": ["owner", "package_name", "version", "artifact_role", "source_hash", "artifact_hash", "published_at_utc", "compatibility", "protocols", "capabilities", "parent"],
+      "properties": {
+        "owner": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+        "package_name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"},
+        "version": {"$ref": "#/$defs/version"},
+        "artifact_role": {"enum": ["luc", "extension"]},
+        "source_hash": {"$ref": "#/$defs/hash"},
+        "artifact_hash": {"$ref": "#/$defs/hash"},
+        "published_at_utc": {"type": "string", "format": "date-time"},
+        "compatibility": {"type": "object", "required": ["runtime"], "properties": {"runtime": {"type": "string", "minLength": 1}}, "additionalProperties": true},
+        "protocols": {"$ref": "#/$defs/stringArray"},
+        "capabilities": {"$ref": "#/$defs/stringArray"},
+        "parent": {"type": ["object", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "extensionUnavailable": {
+      "type": "object",
+      "required": ["source_hash", "status", "reason"],
+      "properties": {"source_hash": {"$ref": "#/$defs/hash"}, "status": {"const": "REBASE_REQUIRED"}, "reason": {"const": "extension_metadata_unavailable"}},
+      "additionalProperties": false
+    },
+    "extensionAssessment": {
+      "type": "object",
+      "required": ["source_hash", "status", "reasons", "extension", "current_base_source_hash", "candidate_base_source_hash"],
+      "properties": {
+        "source_hash": {"$ref": "#/$defs/hash"},
+        "status": {"enum": ["COMPATIBLE", "REBASE_REQUIRED"]},
+        "reasons": {"$ref": "#/$defs/stringArray"},
+        "extension": {"type": "object", "required": ["owner", "package_name", "version"], "properties": {"owner": {"type": "string"}, "package_name": {"type": "string"}, "version": {"$ref": "#/$defs/version"}}, "additionalProperties": true},
+        "current_base_source_hash": {"$ref": "#/$defs/hash"},
+        "candidate_base_source_hash": {"$ref": "#/$defs/hash"}
+      },
+      "additionalProperties": false
+    },
+    "apiDelta": {"type": "object", "required": ["required", "optional", "effective"], "properties": {"required": {"$ref": "#/$defs/stringArray"}, "optional": {"$ref": "#/$defs/stringArray"}, "effective": {"$ref": "#/$defs/stringArray"}}, "additionalProperties": false},
+    "editableDelta": {"type": "object", "required": ["target_types", "properties", "areas"], "properties": {"target_types": {"$ref": "#/$defs/stringArray"}, "properties": {"$ref": "#/$defs/stringArray"}, "areas": {"$ref": "#/$defs/stringArray"}}, "additionalProperties": false},
+    "authorityDiff": {
+      "type": "object",
+      "required": ["added_host_apis", "removed_host_apis", "permissions", "editable_boundary", "expands_authority"],
+      "properties": {
+        "added_host_apis": {"$ref": "#/$defs/apiDelta"},
+        "removed_host_apis": {"$ref": "#/$defs/apiDelta"},
+        "permissions": {"type": "object", "required": ["added", "removed"], "properties": {"added": {"$ref": "#/$defs/stringArray"}, "removed": {"$ref": "#/$defs/stringArray"}}, "additionalProperties": false},
+        "editable_boundary": {"type": "object", "required": ["added", "removed", "expanded", "reduced"], "properties": {"added": {"$ref": "#/$defs/editableDelta"}, "removed": {"$ref": "#/$defs/editableDelta"}, "expanded": {"type": "boolean"}, "reduced": {"type": "boolean"}}, "additionalProperties": false},
+        "expands_authority": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

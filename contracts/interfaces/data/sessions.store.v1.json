@@ -10,9 +10,9 @@
     "seam": "lumeri_runtime.sessions:SessionRepository"
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "Holds Project integrity or trusted execution authority; replacing it requires Lumeri control.",
-    "decided": "today's code: lumeri_runtime/sessions.py:27-39"
+    "class": "reviewed",
+    "why": "It holds the creator's work, class 2: replaced only whole, with Lumeri's review; no layer lies on it, so nothing patches part of it and loses work.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was lumeri-only)"
   },
   "reach": {
     "permissions": [],
@@ -63,9 +63,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:41-77"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. An explicit existing id fails; an omitted id is minted. Session event/snapshot transition uses the selected stores, not a Project revision commit."
     },
     {
@@ -98,9 +96,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:79-89"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
     },
     {
@@ -132,9 +128,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:132-152"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. "
     },
     {
@@ -167,9 +161,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:154-160"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Session lifecycle transition under its lock, not a product-document mutation. No staged client_op_id result commit or automatic Project revision advance at this repository seam."
     },
     {
@@ -202,9 +194,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:162-168"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Session lifecycle transition under its lock, not a product-document mutation. No staged client_op_id result commit or automatic Project revision advance at this repository seam."
     },
     {
@@ -237,9 +227,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:170-176"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Session lifecycle transition under its lock, not a product-document mutation. No staged client_op_id result commit or automatic Project revision advance at this repository seam."
     },
     {
@@ -278,9 +266,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:178-224"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Cannot fork across products or reuse an existing target. Source/target locks are ordered; a new id creates a different fork. No Project write transaction."
     },
     {
@@ -321,9 +307,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:226-253"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. The cursor must exist; stores a lifecycle compaction transition. Not an atomic Project revision/client_op_id commit."
     },
     {
@@ -386,9 +370,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:255-285"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Snapshot revision is an independent optimistic fence. project_revision is supplied by callers after durable Runtime writes; this does not itself edit the Project."
     },
     {
@@ -460,9 +442,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/sessions.py:303-350"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced at this seam. Python returns a tuple, projected as named fields here. Explicit event_id requires trace_id and exact retry matching; without it each call appends a new event. No client_op_id Project commit."
     },
     {
@@ -504,9 +484,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/sessions.py:287-301"
-      ],
+      "evidence": [],
       "notes": "No operation deadline is enforced. Returns a native tuple of RuntimeEvent after the optional event cursor. No Project mutation."
     }
   ],
@@ -529,9 +507,7 @@
       "An unhandled exception, invalid output, or failed declared artifact check."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/sessions.py:27-39"
-    ],
+    "evidence": [],
     "notes": "The original reports failure today. The self-Luc run gate and original fallback are requirements for a future replacement, not a promise this seam already implements."
   },
   "conformance": {
@@ -542,10 +518,7 @@
   "known_deviations": [
     {
       "text": "The self-Luc staged write/result-record/client_op_id protocol is not exposed by SessionRepository. Its lifecycle writes change Session state, not Project revision.",
-      "evidence": [
-        "lumeri_runtime/sessions.py:154-176",
-        "lumeri_runtime/sessions.py:303-350"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

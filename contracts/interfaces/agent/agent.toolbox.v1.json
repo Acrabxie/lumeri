@@ -1,23 +1,27 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:agent.toolbox/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "area": "agent",
   "title": "Assemble the tools offered to an agent",
-  "summary": "Build a toolbox from the verified Luc set and any unmigrated native compatibility tools. Libraries are checked before Skills; unavailable rows accompany the three wrappers; use_skill appears only with ready reads.",
+  "summary": "Build a toolbox from the verified Luc set and any unmigrated native compatibility tools. Libraries are checked before Skills; unavailable rows accompany the three wrappers; use_skill appears only with ready reads; outside safe mode luc_layer follows. A reviewed Luc's program may choose which of these tools the agent is handed, and in what order; it cannot add a tool or change one.",
   "carrier": {
-    "kind": "python",
-    "seam": "lumeri_runtime.official_luc:toolbox_from_official_set"
+    "kind": "subprocess",
+    "surface": "sandbox-json-lines",
+    "notes": "Original: lumeri_runtime.official_luc:toolbox_from_official_set, with the luc_layer tool lumeri_runtime.luc_interactions:runtime_luc_toolbox appends outside safe mode. Replacement: a lumeri.agent.part/v1 capability with part \"toolbox\", naming an executable file of its Luc, run by luc_sandbox; it is asked once a start, when the toolbox is built (luc_agent_parts.chosen_toolbox)."
   },
   "replaceability": {
-    "class": "lumeri-only",
-    "why": "Assembly decides which Lucs reach the agent: it applies the Luc set, safe mode and the stand-in's visibility. That is the layering machinery. The replaceable part is the reviewed policy's tools.hide (iface:agent.policy/v1), not the assembly.",
-    "decided": "Acrab, 2026-10-24 (assembly stays Lumeri's, also once the code sandbox exists); docs/luc/agent-protocol.md:40-43"
+    "class": "reviewed",
+    "why": "Agent core, class 2: a creator replaces it only whole, with a Luc Lumeri has reviewed byte for byte (the reviewed agent.replace, agent.policy or agent.loop permission); no layer lies on it. Replacement code runs only as a child process in the code sandbox, with no file, socket or credential, and only on a machine with a sandbox.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was lumeri-only)"
   },
   "reach": {
-    "permissions": [],
+    "permissions": [
+      "agent.loop"
+    ],
     "host_apis": [],
-    "editable": "none"
+    "editable": "none",
+    "notes": "The child reaches nothing but its pipe. It reads the declarations of the assembled tools, never their code, and each tool it keeps runs as Lumeri assembled it."
   },
   "operations": [
     {
@@ -47,47 +51,154 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:1142-1158"
-      ],
-      "notes": "No deadline enforced. Returns a live Python Toolbox; definitions describe its declaration projection, while run callables and Host references remain process-local. An empty candidate/readiness/unavailable set returns compatibility directly. Reassembly reads current loaded state and may update readiness withholding."
+      "evidence": [],
+      "notes": "No deadline enforced. Returns a live Python Toolbox; definitions describe its declaration projection, while run callables and Host references remain process-local. An empty candidate/readiness/unavailable set returns compatibility directly. Reassembly reads current loaded state and may update readiness withholding. A program is not asked here: it chooses from the toolbox this assembles, luc_layer included (choose_tools)."
+    },
+    {
+      "name": "choose_tools",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tools": {
+            "$contract": "contracts/interfaces/agent/agent.toolbox.v1.json#/definitions/declarations"
+          }
+        },
+        "required": [
+          "tools"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "errors": [],
+      "deadline_ms": 10000,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "The program reads the declaration of every tool assembled for the agent, in Lumeri's order, and answers with the names of the tools the agent is handed, in the order it is handed them: each at most once, each one Lumeri offered. It may hand fewer, or none. It is asked once a start, without a Session. A call larger than one line (4 MiB) is the original's, and no break."
     }
   ],
-  "events": [],
-  "bounds": [],
+  "events": [
+    {
+      "name": "luc.module_fell_back",
+      "payload": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "const": "lumeri.agent.toolbox"
+          },
+          "layer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "gate": {
+            "enum": [
+              "run",
+              "load"
+            ]
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "layer",
+          "gate",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "evidence": [],
+      "notes": "Once per Session in a start. The toolbox is built without a Session, so a Session hears at its turn that the part's program broke (gate run), or that its Luc was left off for the part after three breaks (gate load). Codes: E_LUC_PART_START, E_LUC_PART_PROTOCOL, E_LUC_PART_ACTION, E_LUC_PART_RESULT, E_LUC_PART_LIMIT, E_LUC_PART_DEADLINE, E_LUC_PART_EXIT, E_LUC_PART_CHANGED."
+    }
+  ],
+  "bounds": [
+    {
+      "name": "answer_deadline",
+      "value": 10000,
+      "unit": "ms per answer; host calls not counted",
+      "evidence": []
+    },
+    {
+      "name": "line_bytes",
+      "value": 4194304,
+      "unit": "bytes per JSON line, either way",
+      "evidence": []
+    }
+  ],
   "invariants": [
     {
       "id": "four-default-tools",
-      "text": "With the default Official set, declarations contain exactly luc_discover, luc_describe, luc_invoke and use_skill and are English.",
-      "test": "tests/test_luc_agent_protocol.py::test_the_agent_is_handed_four_tools_and_its_plan_declared_in_english"
+      "text": "With the default Official set, declarations contain luc_discover, luc_describe, luc_invoke, luc_layer, use_skill and update_plan and are English.",
+      "test": null
+    },
+    {
+      "id": "chosen-from-offered",
+      "text": "A program's toolbox is some of the assembled tools, each at most once, in its order, each the tool Lumeri assembled; any other answer, or a refusal, is a break and the agent is handed the assembled toolbox.",
+      "test": null
+    },
+    {
+      "id": "chosen-reaches-the-model",
+      "text": "The tools a program chooses, in its order, are the tools the model is offered.",
+      "test": null
+    },
+    {
+      "id": "too-large-is-the-originals",
+      "text": "A toolbox too large to send on one line is the original's, and no break.",
+      "test": null
     }
   ],
   "failure": {
     "break": [
-      "the operation raises unexpectedly or returns an answer outside its declared schema"
+      "the program does not start, or its bytes are not the ones its Luc loaded with",
+      "an answer is late, larger than a line, not one JSON value, or not a result, a refusal or a host call the part may make",
+      "a result the original could not have given (see the operation notes), or a refusal the operation does not list",
+      "more host calls than the bound, or the program ends before it answers"
     ],
-    "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/official_luc.py:1107-1111",
-      "lumeri_runtime/official_luc.py:1142-1165"
-    ],
-    "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
+    "fallback": "original",
+    "evidence": [],
+    "notes": "The original answers the same call, and every call of the part for the rest of the start (luc_interactions.note_module_break; the toolbox is built again without the program's answer); three breaks of the same bytes leave the Luc off for this part at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.agent.toolbox)."
   },
   "conformance": {
-    "status": "partial",
-    "tests": [
-      "tests/test_luc_agent_protocol.py::test_the_agent_is_handed_four_tools_and_its_plan_declared_in_english"
-    ],
-    "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
+    "status": "exists",
+    "tests": [],
+    "notes": "test_luc_agent_parts.py (1.1 source) checks the Runtime's reading of each answer, and runs a real Worker with a program that answers as Lumeri does (the same model requests and conversation), with one whose choice the model is offered, with one switched off, and with one that breaks."
   },
   "known_deviations": [
     {
       "text": "Safe mode retains the original prompt but loads only recovery Lucs and omits use_skill; the complete request fingerprint differs from the no-layer baseline.",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:1142-1158",
-        "docs/luc/self-luc-combined-report.md"
-      ],
-      "test": "tests/test_luc_self_luc_combined.py::test_safe_mode_agent_fingerprint_matches_the_no_layer_baseline"
+      "evidence": [],
+      "test": null
+    },
+    {
+      "text": "A program chooses among the assembled tools only: it cannot add, rename or reword one (a tool of its own comes from the native-toolbox part, iface:agent.native-toolbox/v1). A toolbox without use_skill or luc_layer leaves the agent without them for the start.",
+      "evidence": [],
+      "test": null
     }
   ],
   "open_questions": [

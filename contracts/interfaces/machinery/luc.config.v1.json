@@ -43,9 +43,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_config.py:43-46"
-      ],
+      "evidence": [],
       "notes": "Returns an expanded Path or None for absent/empty variable. No deadline."
     },
     {
@@ -73,9 +71,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_config.py:54-62"
-      ],
+      "evidence": [],
       "notes": "Mutates only an absent environment key for a signed-in Runtime. Explicit empty stays empty. No deadline."
     },
     {
@@ -102,9 +98,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_config.py:65-113"
-      ],
+      "evidence": [],
       "notes": "No deadline. Missing, unreadable, linked, oversized or invalid TOML returns empty choices; nested dotted keys flatten to ids; only exact booleans count."
     },
     {
@@ -135,10 +129,8 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_config.py:116-166"
-      ],
-      "notes": "No deadline. Returns whether the file changed. Retries up to three compare-before-replace attempts; existing keys, including non-booleans, stay untouched. OSError can propagate; no structured Luc error."
+      "evidence": [],
+      "notes": "No deadline. Returns whether the file changed. Retries up to three compare-before-replace attempts; existing keys, including non-booleans, and sibling tables such as [luc_hooks] stay untouched byte-for-byte. OSError can propagate; no structured Luc error."
     }
   ],
   "events": [],
@@ -147,16 +139,14 @@
       "name": "config_bytes",
       "value": 65536,
       "unit": "UTF-8 bytes",
-      "evidence": [
-        "lumeri_runtime/luc_config.py:34-37"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "written-choice-wins",
       "text": "A pre-existing key is never replaced by record_switches; other tables retain their source text.",
-      "test": "tests/test_luc_config.py::test_a_written_line_is_the_persons_and_is_never_rewritten"
+      "test": null
     },
     {
       "id": "safe-unreadable",
@@ -165,7 +155,7 @@
     },
     {
       "id": "runtime-owns-the-luc-table",
-      "text": "The Runtime owns the [luc] table of config.toml. Every other writer (lumeri/local_config.py, lumeri-cli) keeps that table unchanged and changes only its own tables (Acrab, 2026-10-24).",
+      "text": "The Runtime owns the [luc] table of config.toml. Every other writer (local_config.py (1.1 source), lumeri-cli) keeps that table unchanged and changes only its own tables (Acrab, 2026-10-24).",
       "test": null
     }
   ],
@@ -174,30 +164,22 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_config.py:65-166"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_config.py::test_a_written_line_is_the_persons_and_is_never_rewritten"
-    ],
+    "tests": [],
     "notes": "Existing tests listed here were inspected, not run for this documentation task. The area checker validates the contract files; it does not exercise runtime behavior."
   },
   "known_deviations": [
     {
-      "text": "The inventory names a second writer in lumeri/local_config.py. This checkout does not prove that external writer preserves this table; cross-repository behavior remains unverified.",
-      "evidence": [
-        "docs/luc/self-luc-inventory.md:324-326"
-      ],
+      "text": "The inventory names a second writer in local_config.py (1.1 source). This checkout does not prove that external writer preserves this table; cross-repository behavior remains unverified.",
+      "evidence": [],
       "test": null
     },
     {
       "text": "Safe mode is controlled by LUMERI_LUC_SAFE_MODE=1 at the production call site, not by a luc.safe_mode boolean in this table.",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:73-76"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

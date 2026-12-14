@@ -68,9 +68,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/layers.py:29-68"
-      ],
+      "evidence": [],
       "notes": "No deadline. Resolves before persisting the selected profile; Resolver/Registry errors propagate in addition to listed direct refusals. Safe-mode profile retains desired references but selects Base-only. attach/detach are not retry-idempotent. This mutates local state only, not a running Worker."
     },
     {
@@ -112,9 +110,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/layers.py:70-91"
-      ],
+      "evidence": [],
       "notes": "No deadline. Resolves before persisting the selected profile; Resolver/Registry errors propagate in addition to listed direct refusals. Safe-mode profile retains desired references but selects Base-only. attach/detach are not retry-idempotent. This mutates local state only, not a running Worker."
     },
     {
@@ -151,9 +147,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/layers.py:93-101"
-      ],
+      "evidence": [],
       "notes": "No deadline. Resolves before persisting the selected profile; Resolver/Registry errors propagate in addition to listed direct refusals. Safe-mode profile retains desired references but selects Base-only. attach/detach are not retry-idempotent. This mutates local state only, not a running Worker."
     },
     {
@@ -190,9 +184,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/layers.py:103-113"
-      ],
+      "evidence": [],
       "notes": "No deadline. Resolves before persisting the selected profile; Resolver/Registry errors propagate in addition to listed direct refusals. Safe-mode profile retains desired references but selects Base-only. attach/detach are not retry-idempotent. This mutates local state only, not a running Worker."
     },
     {
@@ -239,9 +231,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/layers.py:115-153"
-      ],
+      "evidence": [],
       "notes": "No deadline. Resolves before persisting the selected profile; Resolver/Registry errors propagate in addition to listed direct refusals. Safe-mode profile retains desired references but selects Base-only. attach/detach are not retry-idempotent. This mutates local state only, not a running Worker."
     },
     {
@@ -260,9 +250,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_distribution/layers.py:155-173"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     }
   ],
@@ -272,7 +260,12 @@
     {
       "id": "safe-selection-only",
       "text": "Disable/restore preserves ordered desired layers and Base identity; no source is rewritten.",
-      "test": "tests/test_luc_distribution.py::test_layer_profile_attach_detach_and_safe_mode_are_selection_only"
+      "test": null
+    },
+    {
+      "id": "chain-links-kept",
+      "text": "Attaching a child before its parent, detaching a parent with attached children, or disabling a parent with enabled children fails closed via resolve_luc without modifying the profile.",
+      "test": null
     }
   ],
   "failure": {
@@ -280,15 +273,11 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/luc_distribution/layers.py:93-113"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_distribution.py::test_layer_profile_attach_detach_and_safe_mode_are_selection_only"
-    ],
+    "tests": [],
     "notes": "Existing tests listed here were inspected, not run for this documentation task. The area checker validates the contract files; it does not exercise runtime behavior."
   },
   "known_deviations": [],

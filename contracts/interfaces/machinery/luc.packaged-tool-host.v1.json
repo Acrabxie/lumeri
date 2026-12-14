@@ -44,9 +44,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:63-159"
-      ],
+      "evidence": [],
       "notes": "No deadline or sandbox. Executes each source file once per load; retry re-executes it. Missing .py, >256 KiB, bad TOOLS, reserved tool names, invalid schemas or edit declarations refuse."
     },
     {
@@ -77,9 +75,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:546-567"
-      ],
+      "evidence": [],
       "notes": "No deadline. Requires packaged-agent-tool surface, matching product when named, and exact code path/hash from the verified tool. Input is the tool parameters; output is object."
     },
     {
@@ -109,9 +105,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:569-588"
-      ],
+      "evidence": [],
       "notes": "No deadline. Requires project.read and exactly covered native edits/write API; additional package API/permission reach refuses via ValueError, mapped by Host to E_LUC_ADAPTER_AUTHORITY."
     },
     {
@@ -146,9 +140,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:610-627"
-      ],
+      "evidence": [],
       "notes": "No generic deadline/retry protection. Domain refusals and governed writes belong to the packaged tool interface. This operation's domain error set is intentionally incomplete until those tools are enumerated; output validation can raise jsonschema.ValidationError."
     },
     {
@@ -176,9 +168,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:624-627"
-      ],
+      "evidence": [],
       "notes": "No deadline; validates with Draft202012Validator without the interaction 64 KiB result bound; invalid output raises ValidationError."
     }
   ],
@@ -188,10 +178,7 @@
       "name": "tool_code_bytes",
       "value": 262144,
       "unit": "bytes per Python file",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:43-44",
-        "lumeri_runtime/luc_packaged_tools.py:100-103"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -211,9 +198,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_packaged_tools.py:546-588"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -223,9 +208,7 @@
   "known_deviations": [
     {
       "text": "Trusted package code executes with Python exec inside the Runtime, not in a code sandbox. A cryptographic pin does not restrict what that trusted Python code can do.",
-      "evidence": [
-        "lumeri_runtime/luc_packaged_tools.py:104-110"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

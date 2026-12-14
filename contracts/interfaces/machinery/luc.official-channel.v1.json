@@ -49,9 +49,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:142-176"
-      ],
+      "evidence": [],
       "notes": "No deadline. Validates envelope/signature and basic payload fields; full package-index validation is deferred to install."
     },
     {
@@ -83,9 +81,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:208-246"
-      ],
+      "evidence": [],
       "notes": "No deadline. Rechecks envelope and canonical index on every load; pinned artifact bytes are verified later by bootstrap."
     },
     {
@@ -151,10 +147,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:179-196",
-        "lumeri_runtime/official_channel.py:248-304"
-      ],
+      "evidence": [],
       "notes": "No deadline on arbitrary fetch callback. Same or older sequence returns UP_TO_DATE. Verifies all bytes before replacing current; a failed staging leaves selection unchanged. File-system errors and callback exceptions can propagate. Keeps two channel directories."
     },
     {
@@ -203,9 +196,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:336-381"
-      ],
+      "evidence": [],
       "notes": "No aggregate deadline: timeout is passed to each urllib request, default 20 seconds, not a whole sync timeout. HTTPS or explicit localhost/127.0.0.1 HTTP only. Retrying an accepted sequence returns UP_TO_DATE."
     }
   ],
@@ -215,9 +206,7 @@
       "name": "retained-channels",
       "value": 2,
       "unit": "directories",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:208-214"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -237,9 +226,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/official_channel.py:248-304"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -249,18 +236,12 @@
   "known_deviations": [
     {
       "text": "verify_channel checks only that index has the format marker; install applies full index structure checks. Its published_at field is only checked as a string.",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:165-175",
-        "lumeri_runtime/official_channel.py:260-269"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "The file consumer verifies basic signed payload shape before full index validation. A valid signature alone is not evidence the packages are loadable.",
-      "evidence": [
-        "lumeri_runtime/official_channel.py:165-175",
-        "lumeri_runtime/official_channel.py:263-269"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -46,9 +46,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_guides.py:115-186"
-      ],
+      "evidence": [],
       "notes": "No deadline. Validates names, stages, referenced Skills, bounded text and complete one-result fit; records workflow_sha256. ValueError maps at Host load."
     },
     {
@@ -80,9 +78,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_guides.py:188-200"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced by this synchronous Python seam. Retrying a read observes the current state."
     }
   ],
@@ -100,9 +96,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_guides.py:181-200"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -112,10 +106,7 @@
   "known_deviations": [
     {
       "text": "local-foundation.md still says Workflow Luc-ification is pending, while WorkflowAdapter is registered today.",
-      "evidence": [
-        "docs/luc/local-foundation.md:103-116",
-        "lumeri_runtime/native_luc_catalog.py:46-48"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

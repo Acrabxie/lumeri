@@ -53,7 +53,7 @@ implementation.
 The canonical lifecycle contract models persistent human interaction states.
 In Runtime 1.1 the agent's turn waits on the creator without polling the
 model, and the same tool call then receives the result (`luc_interactions.py`,
-`tests/test_runtime_luc_interactions.py`). The preview producer emits drafts
+`test_runtime_luc_interactions.py` (1.1 source)). The preview producer emits drafts
 on the Session event stream. No Agent total-step cap or human-wait polling
 loop was introduced.
 

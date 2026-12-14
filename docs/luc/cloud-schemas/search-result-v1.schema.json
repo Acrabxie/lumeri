@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/search-result-v1.schema.json",
+  "title": "Luc Cloud Search Result v1",
+  "type": "object",
+  "required": ["search_format", "query", "protocol", "artifact_role", "results"],
+  "properties": {
+    "search_format": {"const": "lumeri.luc.cloud.search-result/v1"},
+    "query": {"type": "string", "maxLength": 256},
+    "protocol": {"type": ["string", "null"]},
+    "artifact_role": {"type": ["string", "null"], "enum": ["luc", "extension", null]},
+    "results": {"type": "array", "items": {"type": "object", "required": ["owner", "package_name", "version", "artifact_role", "source_hash", "artifact_hash"], "properties": {"artifact_role": {"enum": ["luc", "extension"]}, "source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "artifact_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "additionalProperties": true}}
+  },
+  "additionalProperties": false
+}

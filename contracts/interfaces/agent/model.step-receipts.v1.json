@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Step audit records, reservations and receipts are the spending foundation. A stand-in can alter its instructions, never the record of what was used.",
-    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: lumeri_runtime/model_ingress.py:703-725"
+    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: model_ingress.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -100,10 +100,7 @@
       "deadline_ms": null,
       "idempotency": "idempotency_key",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/worker.py:7826-7919",
-        "lumeri_runtime/worker.py:7922-7934"
-      ],
+      "evidence": [],
       "notes": "No whole-step deadline enforced here. Additional preparation/account/governance/structured-output failures are delegated to their interfaces. Repeated turn_id is governed by exact scope and current balance: unchanged execution may replay, but changed recomputed authority can conflict instead of returning the old answer. Either way it must not pay twice. Reply is sanitized; a failed outcome returns null reply and an error."
     },
     {
@@ -173,9 +170,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/worker.py:7936-7985"
-      ],
+      "evidence": [],
       "notes": "Read back an already-governed model step by turn_id from the execution journal without recomputing current_session_available_micros, so checkpoint recovery never conflicts on changed balance and never calls the provider twice. Raises SideEffectReconciliationPendingError when the step is in RESERVED state."
     }
   ],
@@ -185,17 +180,17 @@
     {
       "id": "profile-recorded",
       "text": "Stand-in steps record luc-agent-v1:<capability_id> and the whole framed prompt hash with the original spending ceiling.",
-      "test": "tests/test_luc_agent.py::test_the_step_goes_out_under_the_stand_in_and_its_record_says_so"
+      "test": null
     },
     {
       "id": "no-second-charge",
       "text": "Repeating the same step after settlement is refused if its recomputed cost binding changes; only one provider execute occurs.",
-      "test": "tests/test_runtime_agent_step.py::test_the_same_step_is_never_asked_or_paid_for_twice"
+      "test": null
     },
     {
       "id": "settled-step-recovered-without-recharging",
       "text": "Checkpoint recovery reads back a settled step by turn_id without recomputing balance or calling the provider again, and refuses to resend an unconfirmed step.",
-      "test": "tests/test_luc_agent_loop.py::test_checkpoint_is_read_back_after_crash_without_repeating_settled_model_steps_or_writes"
+      "test": null
     }
   ],
   "failure": {
@@ -203,30 +198,19 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/model_ingress.py:703-725",
-      "lumeri_runtime/worker.py:7826-7985"
-    ],
+    "evidence": [],
     "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_agent.py::test_the_step_goes_out_under_the_stand_in_and_its_record_says_so",
-      "tests/test_runtime_agent_step.py::test_the_same_step_is_never_asked_or_paid_for_twice",
-      "tests/test_luc_agent_loop.py::test_checkpoint_is_read_back_after_crash_without_repeating_settled_model_steps_or_writes"
-    ],
+    "tests": [],
     "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
   },
   "known_deviations": [
     {
       "text": "Direct duplicate calls to run_agent_model_step recompute current balance and raise UsageConflictError when the balance changed after settlement; checkpoint recovery uses settled_agent_model_step to read the journal row directly without recomputing balance.",
-      "evidence": [
-        "lumeri_runtime/worker.py:7839-7846",
-        "lumeri_runtime/worker.py:7936-7985",
-        "tests/test_runtime_agent_step.py:159-173"
-      ],
-      "test": "tests/test_runtime_agent_step.py::test_the_same_step_is_never_asked_or_paid_for_twice"
+      "evidence": [],
+      "test": null
     }
   ],
   "open_questions": [],

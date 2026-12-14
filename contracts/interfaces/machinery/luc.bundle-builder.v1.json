@@ -39,9 +39,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "scripts/build_official_luc_bundle.py:167-201"
-      ],
+      "evidence": [],
       "notes": "No deadline. Rewrites output artifacts/index; no activation or signing occurs here. Refuses registry disagreement or hidden source files with SystemExit. Artifact pack errors propagate and are not a closed error set here. Retry rebuilds deterministic outputs from the current sources; it is not a transaction across output files."
     }
   ],
@@ -59,9 +57,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "scripts/build_official_luc_bundle.py:167-182"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

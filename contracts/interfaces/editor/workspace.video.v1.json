@@ -13,10 +13,11 @@
   },
   "replaceability": {
     "class": "lumeri-only",
-    "why": "The frame carries the editor page, which holds the App's bridges and the creator's session; only Official bytes are ever served as the editor. The module list inside it is the part a creator's layer may change (Acrab, 2026-10-24); the page it carries stays Lumeri's.",
-    "decided": "Acrab 2026-10-04 (lumeri_runtime/luc_frontend.py:3-12); self-Luc spec v0.3 foundation",
+    "why": "The frame carries the editor page, which holds the App's bridges and the creator's session; only Official bytes are ever served as the editor. A layer may patch the module list (Acrab, 2026-10-24) and workspace appearance (/host/capabilities/0/appearance plus new CSS/strings files strictly under appearance/, sanitized before reaching the editor; Acrab, 2026-11-07), while the editor page (frontend/) and existing shipped files stay Lumeri's.",
+    "decided": "Acrab 2026-10-04 (luc_frontend.py (1.1 source)); appearance/ layer files 2026-11-07 (luc_interface_gate.py (1.1 source)); self-Luc spec v0.3 foundation",
     "layer_may_patch": [
-      "/host/capabilities/0/modules"
+      "/host/capabilities/0/modules",
+      "/host/capabilities/0/appearance"
     ]
   },
   "reach": {
@@ -87,6 +88,28 @@
               "manifest_sha256"
             ],
             "additionalProperties": false
+          },
+          "appearance": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "style": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "strings": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "style",
+              "strings"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -105,11 +128,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "official_luc/workspace/manifest.json",
-        "lumeri_runtime/luc_workspace.py:338-377",
-        "lumeri_runtime/luc_workspace.py:400-419"
-      ],
+      "evidence": [],
       "notes": "Every workspace keeps preview and timeline; a workspace for another product is E_LUC_PRODUCT. Mounting needs ui.mount only."
     },
     {
@@ -136,10 +155,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:422-436",
-        "official_luc/workspace/README.md:24-31"
-      ],
+      "evidence": [],
       "notes": "The files under frontend/ are the editor page, opened at index.html. Their pin is sha256 over the sorted name to sha256 map; a file set that does not match the pin is never served."
     }
   ],
@@ -149,68 +165,57 @@
       "name": "modules",
       "value": 32,
       "unit": "modules in the list",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:81",
-        "lumeri_runtime/luc_workspace.py:346-347"
-      ]
+      "evidence": []
     },
     {
       "name": "frontend_files",
       "value": 512,
       "unit": "files in the editor page",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:117",
-        "lumeri_runtime/luc_workspace.py:426-427"
-      ]
+      "evidence": []
     },
     {
       "name": "frontend_file_bytes",
       "value": 16777216,
       "unit": "bytes per file",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:118",
-        "lumeri_runtime/luc_workspace.py:428-429"
-      ]
+      "evidence": []
     },
     {
       "name": "native_api",
       "value": "1..64",
       "unit": "native App bridge versions a page may name",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:120-122"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "official-order",
       "text": "The Official frame lists preview, outline, tasks, timeline, properties, files, library, skills in that order, the first four shown by default.",
-      "test": "tests/test_official_luc_workspace.py::test_the_official_framework_contains_its_panels_in_its_own_order"
+      "test": null
     },
     {
       "id": "keeps-core",
       "text": "A workspace without preview and timeline, or with an unknown, duplicate or malformed module, is refused (E_LUC_WORKSPACE).",
-      "test": "tests/test_official_luc_workspace.py::test_a_workspace_manifest_outside_the_protocol_is_refused"
+      "test": null
     },
     {
       "id": "front-end-shape",
       "text": "A front end that is not one top-level folder opened at index.html, or names no valid native API, is refused.",
-      "test": "tests/test_luc_frontend.py::test_the_framework_protocol_refuses_a_front_end_outside_its_shape"
+      "test": null
     },
     {
       "id": "carries-static-v3",
       "text": "The Official frame carries the editor exactly as static/v3 has it.",
-      "test": "tests/test_luc_frontend.py::test_the_official_framework_carries_the_editor_exactly_as_static_v3_has_it"
+      "test": null
     },
     {
       "id": "needs-ui-mount",
       "text": "Without ui.mount the frame is unavailable to the editor and unseen by the agent.",
-      "test": "tests/test_official_luc_workspace.py::test_without_ui_mount_the_framework_is_unavailable_to_the_editor_and_unseen_by_the_agent"
+      "test": null
     },
     {
       "id": "kept-in-safe-mode",
       "text": "Safe mode keeps the frame and drops the Panels it contains to their built-in views.",
-      "test": "tests/test_official_luc_workspace.py::test_safe_mode_keeps_the_framework_and_drops_the_panel_and_skills"
+      "test": null
     }
   ],
   "failure": {
@@ -220,28 +225,18 @@
     ],
     "fallback": "original",
     "evidence": [
-      "lumeri_runtime/luc_frontend.py:63-108",
-      "lumeri_runtime/gateway.py:4372-4379",
-      "static/v3/v3.js:13973-13976"
+      "static/v3/v3.js:15492-15495"
     ],
     "notes": "Without the frame the editor keeps its built-in layout, and the Gateway serves the App's own bundled copy of the page."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_official_luc_workspace.py",
-      "tests/test_luc_frontend.py",
-      "tests/test_runtime_frontend_selection.py"
-    ]
+    "tests": []
   },
   "known_deviations": [
     {
       "text": "Its README says a Panel Luc the workspace does not name is never mounted, and that adding a creator's Panel means naming it here; since self-registration, every loaded Panel is mounted as a module of its own. Acrab, 2026-10-24: a creator's layer may change this module list, so the README is the part to correct.",
-      "evidence": [
-        "official_luc/workspace/README.md:14-16",
-        "official_luc/workspace/README.md:35-37",
-        "lumeri_runtime/luc_workspace.py:734-747"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/authority-metadata-v1.schema.json",
+  "title": "Luc Cloud Authority Metadata v1",
+  "type": "object",
+  "required": ["authority_format", "mode", "analysis_runtime_version", "requested_host_apis", "permissions", "editable_boundary", "resolved_maximum", "delta_from_parent", "requires_local_reauthorization", "granted_by_cloud"],
+  "properties": {
+    "authority_format": {"const": "lumeri.luc.cloud.authority-metadata/v1"},
+    "mode": {"const": "declaration_only"},
+    "analysis_runtime_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "requested_host_apis": {"type": "object", "required": ["required", "optional"], "properties": {"required": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "optional": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "effective": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "unavailable_optional": {"type": "array"}}, "additionalProperties": true},
+    "permissions": {"type": "array", "uniqueItems": true, "items": {"enum": ["ui.mount", "project.read", "project.write"]}},
+    "editable_boundary": {"oneOf": [{"const": "none"}, {"type": "object", "required": ["target_types", "properties", "areas"], "properties": {"target_types": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "properties": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "areas": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}}, "additionalProperties": false}]},
+    "resolved_maximum": {"type": "object"},
+    "delta_from_parent": {"type": "object", "required": ["expansions", "reductions"], "properties": {"expansions": {"type": "array"}, "reductions": {"type": "array"}}, "additionalProperties": false},
+    "requires_local_reauthorization": {"type": "boolean"},
+    "granted_by_cloud": {"const": false}
+  },
+  "additionalProperties": false
+}

@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "These four declarations are the Luc-agent protocol itself: every agent, Lumeri's own or a reviewed stand-in, reaches every Luc through them, and the protocol keeps them the same under a stand-in. A replacement would redefine the protocol rather than implement it, so only Lumeri changes them, together with docs/luc/agent-protocol.md.",
-    "decided": "Lead review 2026-10-23 under charter rule 6 (stricter class while unsure, pending Acrab); docs/luc/agent-protocol.md:40-43"
+    "decided": "Lead review 2026-10-23 under charter rule 6 (stricter class while unsure, pending Acrab); docs/luc/agent-protocol.md:42-45"
   },
   "reach": {
     "permissions": [],
@@ -112,10 +112,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:189-228",
-        "lumeri_runtime/official_luc.py:284-292"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced. Repeated describe reads current Host state and can differ after a Project edit. Descriptor internals and delegated adapter refusals belong to iface:luc.host/v1; listed codes are this wrapper's own refusals."
     }
   ],
@@ -125,17 +122,14 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters of compact JSON before turn-level clipping",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:42",
-        "lumeri_runtime/official_luc.py:63-65"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "never-half-schema",
       "text": "A descriptor that cannot fit one result is refused with luc_description_too_large, never returned with a truncated schema.",
-      "test": "tests/test_luc_agent_protocol.py::test_a_description_that_cannot_fit_is_refused_rather_than_cut"
+      "test": null
     }
   ],
   "failure": {
@@ -143,17 +137,12 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/official_luc.py:189-228",
-      "lumeri_runtime/official_luc.py:284-292"
-    ],
+    "evidence": [],
     "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_agent_protocol.py::test_a_description_that_cannot_fit_is_refused_rather_than_cut"
-    ],
+    "tests": [],
     "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
   },
   "known_deviations": [],

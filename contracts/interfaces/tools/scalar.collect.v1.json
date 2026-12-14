@@ -14,7 +14,7 @@
   "replaceability": {
     "class": "open",
     "why": "interaction/v1 is an open data protocol. The Host owns the surface, primitive validation, continuation and confirmation machinery. A layer cannot acquire authority beyond the manifest boundary.",
-    "decided": "today's code: lumeri_runtime/luc_local.py:65-73"
+    "decided": "today's code: luc_local.py (1.1 source)"
   },
   "reach": {
     "permissions": [
@@ -53,12 +53,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:84-111",
-        "lumeri_runtime/luc.py:186-234",
-        "lumeri_runtime/luc_interactions.py:569-620",
-        "lumeri_runtime/luc_interactions.py:695-758"
-      ],
+      "evidence": [],
       "notes": "No fixed human-wait deadline is enforced. invoke waits on the current interaction event. A new invocation is not idempotent and a second pending interaction in the same Session is refused. Submission_id receipts belong to the Host submission path, not to this invoke input. The original collector returns completed or cancelled after the wait; draft is the shared submission shape. It never applies a Project edit."
     }
   ],
@@ -77,9 +72,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:462-493"
-      ],
+      "evidence": [],
       "notes": "The Runtime stores and publishes the same state projection; binding and continuation remain Host-owned."
     }
   ],
@@ -88,34 +81,25 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters before the model result is clipped; the cut notice is appended",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:38-42",
-        "lumeri_runtime/agent_turn.py:423-430"
-      ]
+      "evidence": []
     },
     {
       "name": "state_bytes",
       "value": 2097152,
       "unit": "UTF-8 bytes for new durable Session interaction state",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:31-35"
-      ]
+      "evidence": []
     },
     {
       "name": "recent_draft_receipts",
       "value": 32,
       "unit": "receipts per active interaction",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:34"
-      ]
+      "evidence": []
     },
     {
       "name": "retained_terminal_interactions",
       "value": 64,
       "unit": "records per Session",
-      "evidence": [
-        "lumeri_runtime/luc_interactions.py:35"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -131,18 +115,12 @@
       "Primitive validation, state persistence, preview or confirmed apply fails."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_interactions.py:609-620",
-      "lumeri_runtime/luc_interactions.py:828-850"
-    ],
+    "evidence": [],
     "notes": "Cancellation resumes with {status: cancelled}; a failure invalidates preview and releases the wait with its error. There is no operation-level automatic layer-to-original retry at this interaction seam."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_official_luc_interactions.py",
-      "tests/test_runtime_luc_interactions.py"
-    ],
+    "tests": [],
     "notes": "Existing tests were inspected, not executed. Structural checking does not establish live availability, GUI acceptance or replacement conformance."
   },
   "known_deviations": [],

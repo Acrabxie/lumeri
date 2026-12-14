@@ -89,10 +89,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:602-660",
-        "lumeri_runtime/luc.py:733-763"
-      ],
+      "evidence": [],
       "notes": "No deadline. Each successful call mints a new random credential after the private authorizer returns exactly True. Credential belongs only to trusted Host/UI and never the model invoke result. Currently only the canonical layout-adjust proposal is supported."
     },
     {
@@ -190,11 +187,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:662-720",
-        "lumeri_runtime/luc_host_api.py:605-648",
-        "lumeri_runtime/luc_confirmation.py:113-152"
-      ],
+      "evidence": [],
       "notes": "No deadline. Successful credential verification consumes it before Host API/edit-scope authorization. Reuse is invalid even if later scope authorization fails. This method authorizes fields; it does not mutate the Project."
     },
     {
@@ -220,10 +213,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc.py:595-600",
-        "lumeri_runtime/luc_confirmation.py:154-160"
-      ],
+      "evidence": [],
       "notes": "No deadline. Drops all credentials bound to interaction; repeating with a valid id is natural."
     }
   ],
@@ -246,10 +236,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/luc_confirmation.py:113-160",
-      "lumeri_runtime/luc.py:685-720"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -259,16 +246,12 @@
   "known_deviations": [
     {
       "text": "Credential verification consumes the proof before the final Host API/edit-field checks. A scope rejection requires a new confirmation before another attempt.",
-      "evidence": [
-        "lumeri_runtime/luc.py:696-720"
-      ],
+      "evidence": [],
       "test": null
     },
     {
       "text": "Canonical confirmation is hard-coded to the layout-adjust surface rather than a general adapter-owned proposal validator.",
-      "evidence": [
-        "lumeri_runtime/luc.py:733-763"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

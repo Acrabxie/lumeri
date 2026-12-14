@@ -52,9 +52,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_luc_catalog.py:19-58"
-      ],
+      "evidence": [],
       "notes": "No deadline. Repeated calls construct fresh instances. ImportError/ValueError in optional lumeri factories update missing, or re-raise if missing is None; other failures propagate."
     }
   ],
@@ -72,9 +70,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/native_luc_catalog.py:19-58"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -84,9 +80,7 @@
   "known_deviations": [
     {
       "text": "The native agent tool policy table is empty. This factory is not a generic plugin-import mechanism.",
-      "evidence": [
-        "lumeri_runtime/native_luc_catalog.py:9-13"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

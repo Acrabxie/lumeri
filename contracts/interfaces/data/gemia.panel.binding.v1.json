@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Trusted integrity and binding machinery remains controlled by Lumeri.",
-    "decided": "today's code: lumeri_runtime/native_skill_panel.py:185-198"
+    "decided": "today's code: native_skill_panel.py (1.1 source)"
   },
   "reach": {
     "permissions": [
@@ -38,9 +38,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:185-198"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Validates with lumeri.plugin_surfaces.validate_descriptor and stores detached canonical JSON. Full native descriptor schema is draft; UI rendering belongs to the editor area."
     },
     {
@@ -56,9 +54,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:229-241"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Requires native-ui-panel surface, exact normalized native descriptor and fixed input/output schemas. Exact ui.mount grant and interaction.mount/update required Host APIs; editable must be none. Mismatches raise ValueError without a code."
     },
     {
@@ -77,9 +73,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:260-266"
-      ],
+      "evidence": [],
       "notes": "No fixed operation deadline is enforced. Inputs shown are arguments; capability/context are trusted binding parameters. Requires attached trusted lifecycle and same Host app. Output is lifecycle-specific. Mount/destroy changes session UI state, not an atomic Project/client_op_id transaction; no Project revision is advanced here."
     }
   ],
@@ -97,10 +91,7 @@
       "Validation failure or an unavailable native dependency."
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/native_skill_panel.py:260-266",
-      "lumeri_runtime/native_luc_catalog.py:27-41"
-    ],
+    "evidence": [],
     "notes": "This original seam does not install replacement layers or implement automatic original fallback."
   },
   "conformance": {
@@ -111,10 +102,7 @@
   "known_deviations": [
     {
       "text": "The factory binds the Video tasks panel; lifecycle is optional and a descriptor alone does not prove the panel can mount.",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:209-216",
-        "lumeri_runtime/native_skill_panel.py:269-285"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "They run as the editor page with its full reach; a replacement would be code in the page shell. They are to be retired or turned into Lucs, not swapped.",
-    "decided": "self-Luc spec v0.3 foundation (the editor page shell); docs/luc/self-luc-inventory.md:101"
+    "decided": "self-Luc spec v0.3 foundation (the editor page shell)"
   },
   "reach": {
     "permissions": [],
@@ -37,7 +37,7 @@
       "idempotency": "natural",
       "status": "draft",
       "evidence": [
-        "static/v3/index.html:483-500"
+        "static/v3/index.html:491-513"
       ],
       "notes": "The globals each script defines and the calls v3.js makes into them are not written down here; draft."
     }
@@ -57,16 +57,12 @@
     ],
     "fallback": "fail-closed",
     "evidence": [
-      "static/v3/index.html:490-497"
+      "static/v3/index.html:499-509"
     ]
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_lumeri_skill_runtime.py",
-      "tests/test_lumeri_io_skills.py",
-      "tests/test_luqu_player.py"
-    ]
+    "tests": []
   },
   "known_deviations": [],
   "open_questions": []

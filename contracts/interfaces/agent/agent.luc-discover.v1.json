@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "These four declarations are the Luc-agent protocol itself: every agent, Lumeri's own or a reviewed stand-in, reaches every Luc through them, and the protocol keeps them the same under a stand-in. A replacement would redefine the protocol rather than implement it, so only Lumeri changes them, together with docs/luc/agent-protocol.md.",
-    "decided": "Lead review 2026-10-23 under charter rule 6 (stricter class while unsure, pending Acrab); docs/luc/agent-protocol.md:40-43"
+    "decided": "Lead review 2026-10-23 under charter rule 6 (stricter class while unsure, pending Acrab); docs/luc/agent-protocol.md:42-45"
   },
   "reach": {
     "permissions": [],
@@ -115,10 +115,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:148-187",
-        "lumeri_runtime/official_luc.py:265-283"
-      ],
+      "evidence": [],
       "notes": "No deadline is enforced. Query only ranks candidates; more has no pagination cursor. Empty query lists by id; limit defaults to 8. Optional count fields are omitted at zero. Errors raised here are ToolRefused; the turn wraps them into its error answer."
     }
   ],
@@ -128,17 +125,14 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters of compact JSON before turn-level clipping",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:42",
-        "lumeri_runtime/official_luc.py:63-65"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "whole-discovery",
       "text": "Discovery removes whole rows until the result fits 6000 characters, and more/more_unavailable count omitted rows.",
-      "test": "tests/test_luc_agent_protocol.py::test_discovery_at_its_widest_fits_one_result_and_counts_what_it_left_out"
+      "test": null
     }
   ],
   "failure": {
@@ -146,26 +140,18 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/official_luc.py:148-187",
-      "lumeri_runtime/official_luc.py:265-283"
-    ],
+    "evidence": [],
     "notes": "No replacement seam or run-time interface validator exists for this role today; the class describes who may eventually replace it."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_agent_protocol.py::test_discovery_at_its_widest_fits_one_result_and_counts_what_it_left_out"
-    ],
+    "tests": [],
     "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
   },
   "known_deviations": [
     {
       "text": "The declaration bounds query to 500 characters and forbids unknown fields; discover itself checks type, English and limit but does not enforce query length or reject unknown fields.",
-      "evidence": [
-        "lumeri_runtime/official_luc.py:148-158",
-        "lumeri_runtime/official_luc.py:274-281"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

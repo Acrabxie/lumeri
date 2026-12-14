@@ -13,7 +13,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "A replacement is code. It is one executable file of a Luc that holds engine.program, which Lumeri's review of its exact bytes grants, and it stands in for ffmpeg: the Runtime starts it with the same arguments, environment, working directory and sandbox profile, except that it may write only the session scratch, never the Project. It runs only on a machine with a sandbox (macOS today) (docs/luc/engine-programs.md).",
-    "decided": "today's code: lumeri_runtime/encode.py:51-79; Acrab 2026-10-26: replaced by engine programs in the engine's own sandbox"
+    "decided": "today's code: encode.py (1.1 source); Acrab 2026-10-26: replaced by engine programs in the engine's own sandbox"
   },
   "reach": {
     "permissions": [
@@ -51,9 +51,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/encode.py:108-144"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. Find FFmpeg, prefer a sibling FFprobe, otherwise PATH. Resolves real files and derives dependency roots. No overall timeout; each otool run is bounded to 30 seconds."
     },
     {
@@ -114,9 +112,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/encode.py:194-235"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. Defaults mpeg4; fps rounded to three decimals then checked within 1..240. Repeated frames hold a still. GPL-only, hardware and unmeasured encoders are refused."
     },
     {
@@ -164,9 +160,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/encode.py:240-265"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. Copies verified frames privately into .lumeri-encode/staging_id/frame_NNNNNN.png. Staging is multiple file writes, not a durable Project revision/client_op_id commit. Cleanup belongs to the caller."
     },
     {
@@ -206,9 +200,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/encode.py:283-303"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. Builds argv only, does not run FFmpeg: numbered PNG input, selected fps, mpeg4 and yuv420p output."
     },
     {
@@ -264,9 +256,7 @@
       "deadline_ms": null,
       "idempotency": "execution_id",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/encode.py:306-368"
-      ],
+      "evidence": [],
       "notes": "No local deadline is enforced. Returns a trusted process runner. Its full runner result projection is draft; process profile and produced artifact are described by engine.sandbox. Media import and revision advance are a later governed write. program is the engine program a reviewed Luc brings for this module, or null; where it covers the run it runs first and the original runs the same request when it breaks."
     }
   ],
@@ -319,10 +309,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_agent_parts.py:464-479",
-        "lumeri_runtime/luc_engine_programs.py:251-285"
-      ],
+      "evidence": [],
       "notes": "Once per Session in a start: when the module's program broke (gate run), or when its Luc was left off for the module after three breaks (gate load). Codes: E_LUC_ENGINE_START, E_LUC_ENGINE_EXIT, E_LUC_ENGINE_RESULT, E_LUC_ENGINE_LIMIT, E_LUC_ENGINE_DEADLINE, E_LUC_ENGINE_CHANGED."
     }
   ],
@@ -331,9 +318,7 @@
       "name": "program_bytes",
       "value": 16777216,
       "unit": "bytes of the program's executable",
-      "evidence": [
-        "lumeri_runtime/luc_sandbox.py:46"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
@@ -345,7 +330,7 @@
     {
       "id": "clean-scratch-for-the-original",
       "text": "When the program breaks after writing in the session scratch, the scratch is restored to its state before the program ran, so the original sees none of what the program wrote.",
-      "test": "tests/test_luc_engine_programs.py::test_a_program_that_breaks_leaves_a_clean_scratch_for_the_original"
+      "test": null
     }
   ],
   "failure": {
@@ -356,28 +341,18 @@
       "its stdout or declared files are not what the original's would be: The declared encoded.mp4 is an MP4 file (ftyp at byte 4)."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/sandbox.py:445-491",
-      "lumeri_runtime/sandbox.py:759-775",
-      "lumeri_runtime/luc_engine_programs.py:133-203",
-      "lumeri_runtime/luc_engine_programs.py:251-285"
-    ],
+    "evidence": [],
     "notes": "The original runs the same request at once, and every request of this module for the rest of the start (luc_interactions.note_module_break); three breaks of the same bytes leave the Luc off for the module at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.encode.backend). The creator stopping the request is not a break: the program is stopped and nothing runs in its place."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_luc_engine_programs.py"
-    ],
-    "notes": "tests/test_luc_engine_programs.py holds the load gate, which runs belong to which module, and, with real compiled programs in the media sandbox, an answer in place of FFprobe and FFmpeg, every way of breaking handing the same request to the original, the scratch-only fence, a stop that is not a break, and a real Worker whose measured facts are the program's until it breaks. The engine's own modules share that path; no engine subcommand is replaced by a real program in a test yet."
+    "tests": [],
+    "notes": "test_luc_engine_programs.py (1.1 source) holds the load gate, which runs belong to which module, and, with real compiled programs in the media sandbox, an answer in place of FFprobe and FFmpeg, every way of breaking handing the same request to the original, the scratch-only fence, a stop that is not a break, and a real Worker whose measured facts are the program's until it breaks. The engine's own modules share that path; no engine subcommand is replaced by a real program in a test yet."
   },
   "known_deviations": [
     {
       "text": "Encoding and result import are separate effects; a replacement cannot treat the whole pipeline as one crash-atomic Project commit.",
-      "evidence": [
-        "lumeri_runtime/encode.py:240-265",
-        "lumeri_runtime/encode.py:306-315"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

@@ -1,0 +1,1255 @@
+{
+  "format": "lumeri.interface/v1",
+  "id": "iface:luc.pkg/v1",
+  "version": "1.0.0",
+  "area": "machinery",
+  "title": "Unified Luc package manager",
+  "summary": "Manage local, Official, and Hub .luc packages and Extension layer stacks through the standalone luc CLI and lumeri_runtime.luc_pkg Python API.",
+  "carrier": {
+    "kind": "subprocess",
+    "surface": "bin/luc; cli.py:main (1.1 source); *.py (1.1 source)",
+    "notes": "bin/luc and pyproject.toml [project.scripts] luc invoke lumeri_runtime.luc_pkg.cli:main. Global flags (--home, --data-root, --registry, --config, --product, --hub, --token, --platform, --json, --no-color) and version flags (--version, -v) work across top-level and npm-style aliases (i/add, rm/remove/un/r, ls, s/find, view/show/inspect, up, c). --json wraps results in {ok: true|false} envelopes; NO_COLOR or [luc] cli.color=\"never\" disables ANSI escapes."
+  },
+  "replaceability": {
+    "class": "lumeri-only",
+    "why": "The adapter and layering machinery are the Host foundation. If this machinery could be replaced by a creator layer, automatic fallback to the original could not be guaranteed. The Lucs carried by open protocols have their own replacement classes.",
+    "decided": "Acrab, self-Luc spec v0.3, 2026-10-18; interface charter rule 6, 2026-10-22"
+  },
+  "reach": {
+    "permissions": [],
+    "host_apis": [],
+    "editable": "none",
+    "notes": "Trusted Host machinery attached under lumeri.luc.cli. Package operations enforce Lumeri namespace reservation, interface replaceability gates, reviewed permissions, and hash-pinned reauthorization."
+  },
+  "operations": [
+    {
+      "name": "paths.resolve",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "config_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registry_root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product": {
+            "type": "string",
+            "default": "video"
+          },
+          "hub_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": "string"
+          },
+          "config_path": {
+            "type": "string"
+          },
+          "lucs_dir": {
+            "type": "string"
+          },
+          "removed_dir": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "data_root": {
+            "type": "string"
+          },
+          "registry_root": {
+            "type": "string"
+          },
+          "breaker_path": {
+            "type": "string"
+          },
+          "auth_path": {
+            "type": "string"
+          },
+          "hub_installed_path": {
+            "type": "string"
+          },
+          "hub_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "config_path",
+          "lucs_dir",
+          "removed_dir",
+          "product",
+          "data_root",
+          "registry_root",
+          "breaker_path",
+          "auth_path",
+          "hub_installed_path",
+          "hub_url"
+        ]
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Explicit arguments and LUMERI_* env overrides take precedence over Desktop App 1.1 auto-discovery, falling back cleanly to isolated home/data/products/<product> paths."
+    },
+    {
+      "name": "pkg.list",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "base",
+              "luc",
+              "extension",
+              "ext",
+              "module",
+              null
+            ]
+          },
+          "origin": {
+            "enum": [
+              "official",
+              "bundled",
+              "channel",
+              "local",
+              "hub",
+              null
+            ]
+          },
+          "include_modules": {
+            "type": "boolean",
+            "default": false
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "official_source": {
+            "type": "string"
+          },
+          "packages": {
+            "type": "array"
+          },
+          "issues": {
+            "type": "array"
+          },
+          "counts": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "product",
+          "official_source",
+          "packages",
+          "issues",
+          "counts"
+        ]
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Unifies Official channel/bundled packages, local lucs/ files, LocalRegistry artifacts, and Hub provenance metadata."
+    },
+    {
+      "name": "pkg.info",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "remote": {
+            "type": "boolean",
+            "default": false
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_NOT_FOUND"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Inspects an installed id/id@version, local directory or .luc archive, or remote Hub spec."
+    },
+    {
+      "name": "pkg.install",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "remote": {
+            "type": "boolean",
+            "default": false
+          },
+          "activate": {
+            "type": "boolean",
+            "default": true
+          },
+          "authorized_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "luc",
+              "extension"
+            ]
+          }
+        }
+      },
+      "errors": [
+        "E_LUC_NAMESPACE",
+        "E_LUC_PERMISSION_RESERVED",
+        "E_LUC_PERMISSION_UNREVIEWED",
+        "E_LUC_RUNTIME_VERSION",
+        "E_LUC_REAUTH_REQUIRED",
+        "E_LUC_CONFIRMATION_REQUIRED",
+        "E_LUC_HUB_SIGNIN"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Installs a local .luc/dir or remote Hub <handle>/<name>[@ver]. Validates archive/signature, platform, interface gates, and consent/reauthorization hashes before copying into lucs/, registering, toggling config.toml, and optionally activating Extension layers."
+    },
+    {
+      "name": "pkg.uninstall",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        },
+        "required": [
+          "target_id"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "moved_to_removed": {
+            "type": "array"
+          },
+          "detached_from": {
+            "type": "array"
+          },
+          "disabled_versions": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "moved_to_removed",
+          "detached_from",
+          "disabled_versions"
+        ]
+      },
+      "errors": [
+        "E_LUC_OFFICIAL_UNINSTALL",
+        "E_LUC_NOT_FOUND"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Refuses official packages. Detaches Extension layers from parent profiles, moves .luc and .luc.review files recoverably into lucs-removed/<UTC-ts>/, disables registry versions, and sets config.toml switch false."
+    },
+    {
+      "name": "pkg.toggle",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_id": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target_id",
+          "enabled"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "enabled"
+        ]
+      },
+      "errors": [
+        "E_LUC_CONFIG",
+        "E_LUC_MODULE_REQUIRED",
+        "E_LUC_NOT_FOUND"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Updates [luc] switch entries cleanly while preserving unrelated config.toml tables and comments."
+    },
+    {
+      "name": "pkg.doctor",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "product": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array"
+          },
+          "errors": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "product",
+          "checks",
+          "errors",
+          "warnings"
+        ]
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Non-destructive check across config.toml, official channel/bundle, local lucs/, circuit breakers, and profile/rebase drift."
+    },
+    {
+      "name": "pkg.reset",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Resets tripped circuit-breaker rows for a module id or Luc package id."
+    },
+    {
+      "name": "config.manage",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subcommand": {
+            "enum": [
+              "list",
+              "ls",
+              "get",
+              "set",
+              "delete",
+              "unset",
+              "rm",
+              "path",
+              "edit",
+              "sync",
+              "apply"
+            ]
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "boolean",
+              "array",
+              "null"
+            ]
+          },
+          "strict": {
+            "type": "boolean",
+            "default": true
+          },
+          "authorized_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        },
+        "required": [
+          "subcommand"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_CONFIG",
+        "E_LUC_CONFIG_READONLY",
+        "E_LUC_CONFIG_EDITOR",
+        "E_LUC_MODULE_REQUIRED",
+        "E_LUC_REAUTH_REQUIRED",
+        "E_LUC_NOT_FOUND"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Manages config.toml [luc] CLI defaults, Luc on/off switches, ordered layers.<base>, and safe_mode.<base>, reads read-only Lumeri keys without mutation, and reconciles edits bidirectionally with LocalRegistry and LayerProfileStore."
+    },
+    {
+      "name": "stack.layers",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "base_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "bases": {
+            "type": "array"
+          },
+          "layers": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "product"
+        ]
+      },
+      "errors": [
+        "E_LUC_NOT_FOUND"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Inspects Base Lucs and ordered Extension profiles stored under profile=base_id."
+    },
+    {
+      "name": "stack.mutate",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "enum": [
+              "attach",
+              "move",
+              "detach",
+              "activate",
+              "rollback",
+              "redo",
+              "safe-mode",
+              "apply"
+            ]
+          },
+          "base_id": {
+            "type": "string"
+          },
+          "ext_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorized_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "base_id"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_EXTENSION_ORDER",
+        "E_LUC_EXTENSION_NOT_ATTACHED",
+        "E_LUC_REAUTH_REQUIRED",
+        "E_LUC_ROLLBACK_EMPTY",
+        "E_LUC_REDO_EMPTY",
+        "E_LUC_PERMISSION_RESERVED"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Manages Extension profile ordering, activation, immutable rollback/redo, and safe-mode without overwriting Base sources. official_luc._local_profile_layers applies approved local Base profiles at worker boot."
+    },
+    {
+      "name": "author.init",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dest_dir": {
+            "type": "string",
+            "default": "."
+          },
+          "luc_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind_template": {
+            "enum": [
+              "skill",
+              "workflow",
+              "library",
+              "panel",
+              "interaction",
+              "extension"
+            ],
+            "default": "skill"
+          },
+          "version": {
+            "type": "string",
+            "default": "0.1.0"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "object"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "source_hash": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "identity",
+          "kind",
+          "template",
+          "path",
+          "source_hash"
+        ]
+      },
+      "errors": [
+        "E_LUC_TEMPLATE",
+        "E_LUC_DIR_NOT_EMPTY"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Scaffolds 10-locale titles using luc_workspace.LOCALES and passes pack_luc, verify_luc, and reserved_reason cleanly."
+    },
+    {
+      "name": "author.checkout",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_id": {
+            "type": "string"
+          },
+          "dest_dir": {
+            "type": "string"
+          },
+          "include_active_layers": {
+            "type": "boolean",
+            "default": false
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        },
+        "required": [
+          "target_id",
+          "dest_dir"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "base_id": {
+            "type": "string"
+          },
+          "dest_dir": {
+            "type": "string"
+          },
+          "replaceability": {
+            "type": "string"
+          },
+          "layer_may_patch": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "base_id",
+          "dest_dir",
+          "replaceability",
+          "layer_may_patch"
+        ]
+      },
+      "errors": [
+        "E_LUC_NOT_FOUND",
+        "E_LUC_INTERFACE_LOCKED"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Refuses unpatchable lumeri-only packages; records .luc-base/ baseline snapshot and checkout.json metadata for clean Extension synthesis."
+    },
+    {
+      "name": "author.diff",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dest_dir": {
+            "type": "string",
+            "default": "."
+          },
+          "runtime_version": {
+            "type": "string",
+            "default": "1.1.0"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "manifest_patches": {
+            "type": "array"
+          },
+          "file_operations": {
+            "type": "array"
+          },
+          "source_patches": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "manifest_patches",
+          "file_operations",
+          "source_patches"
+        ]
+      },
+      "errors": [
+        "E_LUC_CHECKOUT_MISSING",
+        "E_LUC_CHECKOUT_CORRUPT"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Computes RFC 6901 manifest patches, single-anchor UTF-8 source patches, file_operations, and conformance/authority previews while ignoring .luc-base/ and dotfiles."
+    },
+    {
+      "name": "author.build_ext",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dest_dir": {
+            "type": "string",
+            "default": "."
+          },
+          "ext_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "default": "0.1.0"
+          },
+          "apply": {
+            "type": "boolean",
+            "default": false
+          },
+          "authorized_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "object"
+          },
+          "output_path": {
+            "type": "string"
+          },
+          "source_hash": {
+            "type": "string"
+          },
+          "artifact_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identity",
+          "output_path",
+          "source_hash",
+          "artifact_hash"
+        ]
+      },
+      "errors": [
+        "E_LUC_CHECKOUT_MISSING",
+        "E_LUC_DOTFILE",
+        "E_LUC_INTERFACE_LOCKED"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Packs a clean Extension .luc from checkout edits without dotfiles or Base mutation, verifies resolve_luc and interface gates, and optionally installs and attaches onto the Base."
+    },
+    {
+      "name": "author.rebase",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ext_ref": {
+            "type": "string"
+          },
+          "new_base_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "old_base_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "new_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ext_ref"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_BASE_NOT_FOUND",
+        "E_LUC_REBASE_CONFLICT"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Runs plan_rebase, write_rebase_candidate, and pack_luc across Base updates."
+    },
+    {
+      "name": "author.pack",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_dir": {
+            "type": "string"
+          },
+          "dest_luc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source_dir"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "source_hash": {
+            "type": "string"
+          },
+          "artifact_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "kind",
+          "path",
+          "source_hash",
+          "artifact_hash"
+        ]
+      },
+      "errors": [],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "defined",
+      "evidence": [],
+      "notes": "Packs a Luc or Extension source directory into a deterministic .luc archive."
+    },
+    {
+      "name": "author.inspect_gates",
+      "effect": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "enum": [
+              "verify",
+              "conform",
+              "permissions"
+            ]
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_RUNTIME_VERSION",
+        "E_LUC_CONFORMANCE"
+      ],
+      "deadline_ms": null,
+      "idempotency": "natural",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Runs archive/directory verification, interface replaceability conformance checks, or Host permission catalogue/package inspection."
+    },
+    {
+      "name": "env.recipe",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subcommand": {
+            "enum": [
+              "init",
+              "export",
+              "diff",
+              "apply",
+              "status"
+            ]
+          },
+          "recipe_path": {
+            "type": "string",
+            "default": "luc-env.json"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          },
+          "authorized_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "subcommand"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_RECIPE_EXISTS",
+        "E_LUC_RECIPE_NOT_FOUND",
+        "E_LUC_RECIPE_INVALID"
+      ],
+      "deadline_ms": null,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Exports, diffs, and reproduces environments using lumeri.luc.env/v1 recipes and lumeri.luc.env-lock/v1 lockfiles."
+    },
+    {
+      "name": "hub.auth",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subcommand": {
+            "enum": [
+              "login",
+              "logout",
+              "whoami"
+            ]
+          },
+          "dev_account": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "subcommand"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_AUTH_CORRUPT",
+        "E_LUC_AUTH_TOKEN_REQUIRED",
+        "E_LUC_DEV_LOGIN_LOCAL_ONLY",
+        "E_LUC_DEV_LOGIN_FAILED",
+        "E_LUC_HUB_SIGNIN"
+      ],
+      "deadline_ms": 15000,
+      "idempotency": "natural",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Persists hub-auth.json with 0600 file mode; enforces loopback-only dev-account login and explicit --token / LUMERI_HUB_TOKEN precedence."
+    },
+    {
+      "name": "hub.client",
+      "effect": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subcommand": {
+            "enum": [
+              "search",
+              "publish",
+              "update",
+              "outdated"
+            ]
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          },
+          "authorized_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "subcommand"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "errors": [
+        "E_LUC_HUB_SPEC",
+        "E_LUC_HUB_REDIRECT",
+        "E_LUC_HUB_UNREACHABLE",
+        "E_LUC_HUB_RESPONSE",
+        "E_LUC_CONFIRMATION_REQUIRED"
+      ],
+      "deadline_ms": 30000,
+      "idempotency": "none",
+      "status": "draft",
+      "evidence": [],
+      "notes": "Connects CLI search/publish/install/update to LucHub /api/v1 routes with redirect-free HTTPS-or-loopback origin checks, streaming 64 MiB download caps, SHA-256 verification, and hub-installed.json tracking."
+    }
+  ],
+  "events": [],
+  "bounds": [
+    {
+      "name": "max_hub_download_bytes",
+      "unit": "bytes",
+      "value": 67108864,
+      "evidence": []
+    },
+    {
+      "name": "auth_store_file_mode",
+      "unit": "octal_mode",
+      "value": 384,
+      "evidence": []
+    },
+    {
+      "name": "hub_request_timeout_s",
+      "unit": "seconds",
+      "value": 30.0,
+      "evidence": []
+    },
+    {
+      "name": "config_max_bytes",
+      "unit": "bytes",
+      "value": 65536,
+      "evidence": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "reserved-and-interface-gates",
+      "text": "Local install, Extension build, and Hub publish/install reject lumeri.* namespace spoofing, Host-reserved permissions, unreviewed privileged permissions, and lumeri-only interface replacements before writing state.",
+      "test": null
+    },
+    {
+      "id": "hash-pinned-reauthorization",
+      "text": "Authority-expanding Base or Extension activations fail closed with ReauthorizationRequired until confirmed explicitly or via matching --authorized-hash.",
+      "test": null
+    },
+    {
+      "id": "recoverable-uninstall-only",
+      "text": "Uninstalling refuses Official packages cleanly and moves user packages recoverably to lucs-removed/<UTC-ts>/ instead of hard deletion.",
+      "test": null
+    },
+    {
+      "id": "base-preserved-across-checkout-and-layers",
+      "text": "Checkout, diff, build-ext, attach, move, detach, rollback, redo, and safe-mode never overwrite Original/Base package files.",
+      "test": null
+    },
+    {
+      "id": "official-luc-contract-lines-preserved",
+      "text": "Lines 1..1266 of official_luc.py (1.1 source) preserve the host contract while delegating per-Base local layer profiles and config-driven switches through _local_profile_layers.",
+      "test": null
+    },
+    {
+      "id": "config-toml-luc-state-authority",
+      "text": "~/.lumeri/config.toml [luc] holds CLI defaults, Luc on/off switches, ordered Extension layer stacks, and safe_mode toggles while preserving unrelated tables/comments and enforcing the 64 KiB cap.",
+      "test": null
+    }
+  ],
+  "failure": {
+    "break": [
+      "CLI commands return exit code 1 with structured E_LUC_* errors on runtime/gate failures (or 2 on invalid CLI arguments) and emit {ok: false, error: {code, message}} under --json."
+    ],
+    "fallback": "refuse",
+    "evidence": []
+  },
+  "conformance": {
+    "status": "exists",
+    "tests": [],
+    "notes": "Verified via test_luc_pkg_env.py (1.1 source), test_luc_pkg_author.py (1.1 source), and test_luc_pkg_hub_and_cli.py (1.1 source) with isolated temporary LUMERI_HOME environments and loopback LucHubSite."
+  },
+  "known_deviations": [],
+  "open_questions": [],
+  "definitions": {}
+}

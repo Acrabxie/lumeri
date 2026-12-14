@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/source-file-v1.schema.json",
+  "title": "Luc Cloud Source File v1",
+  "type": "object",
+  "required": ["path", "sha256", "mode", "size_bytes", "encoding", "content", "render_policy", "html_preview"],
+  "properties": {
+    "path": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "mode": {"enum": [420, 493]},
+    "size_bytes": {"type": "integer", "minimum": 0},
+    "encoding": {"enum": ["utf-8", "base64"]},
+    "content": {"type": "string"},
+    "render_policy": {"const": "plain_text_no_html"},
+    "html_preview": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/package-metadata-v1.schema.json",
+  "title": "Luc Cloud Package Metadata v1",
+  "type": "object",
+  "required": ["package_format", "owner", "package_name", "artifact_identity", "artifact_role", "display_name", "description", "protocols", "capabilities", "tags", "visibility", "latest_version", "version_count"],
+  "properties": {
+    "package_format": {"const": "lumeri.luc.cloud.package-metadata/v1"},
+    "owner": {"$ref": "#/$defs/owner"},
+    "package_name": {"$ref": "#/$defs/packageName"},
+    "artifact_identity": {"$ref": "#/$defs/identity"},
+    "artifact_role": {"$ref": "#/$defs/role"},
+    "display_name": {"type": "string", "minLength": 1, "maxLength": 160},
+    "description": {"type": "string", "maxLength": 2000},
+    "protocols": {"$ref": "#/$defs/stringArray"},
+    "capabilities": {"$ref": "#/$defs/stringArray"},
+    "tags": {"$ref": "#/$defs/stringArray"},
+    "visibility": {"const": "private"},
+    "latest_version": {"$ref": "#/$defs/version"},
+    "version_count": {"type": "integer", "minimum": 1}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "owner": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+    "packageName": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"},
+    "role": {"enum": ["luc", "extension"]},
+    "identity": {"type": "object", "required": ["id", "version"], "properties": {"id": {"type": "string", "minLength": 2, "maxLength": 160}, "version": {"$ref": "#/$defs/version"}}, "additionalProperties": false},
+    "stringArray": {"type": "array", "maxItems": 256, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}}
+  }
+}

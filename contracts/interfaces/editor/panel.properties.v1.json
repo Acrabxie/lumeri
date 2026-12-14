@@ -15,7 +15,7 @@
   "replaceability": {
     "class": "open",
     "why": "panel/v2 is an open protocol. A replacement is a page with no network in a sandboxed frame; it reaches the Project only through bridge calls it declares, each authorized by the Host, never more than this interface's bridge_calls. A layered Panel that breaks falls back to the Official Panel as shipped.",
-    "decided": "self-Luc inventory 1a, Reserved no (panel/v2 is open): docs/luc/self-luc-inventory.md:71"
+    "decided": "self-Luc inventory 1a, Reserved no (panel/v2 is open): self-luc-inventory.md (1.1 source)"
   },
   "reach": {
     "permissions": [
@@ -74,12 +74,7 @@
       "deadline_ms": 3000,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "official_luc/properties-panel/manifest.json",
-        "static/v3/luc-panel-host.js:183-213",
-        "static/v3/luc-panel-host.js:367-413",
-        "lumeri_runtime/luc_workspace.py:189-205"
-      ],
+      "evidence": [],
       "notes": "The editor mounts the Panel's page in its module and posts init; the Panel answers alive (or the shim answers fault) within 3000 ms and from then on draws, calls and listens through the bridge. The errors are the editor's names for a mount that failed. With a LumenFrame canvas open and no clip selected, the editor shows its own canvas inspector in this module instead of the Panel (iface:editor.canvas-inspector/v1)."
     }
   ],
@@ -89,36 +84,28 @@
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/selection.changed"
       },
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "project.changed",
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/project.changed"
       },
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "locale.changed",
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/locale.changed"
       },
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "panel.visibility",
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/panel.visibility"
       },
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     }
   ],
   "bounds": [
@@ -126,87 +113,70 @@
       "name": "width_percent",
       "value": 19,
       "unit": "percent of the workspace width it opens at",
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "height_percent",
       "value": 64,
       "unit": "percent of the workspace height it opens at",
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "min_width_px",
       "value": 240,
       "unit": "CSS pixels",
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "min_height_px",
       "value": 180,
       "unit": "CSS pixels",
-      "evidence": [
-        "official_luc/properties-panel/manifest.json"
-      ]
+      "evidence": []
     },
     {
       "name": "title_chars",
       "value": 40,
       "unit": "characters per title locale; English required; only the 10 editor languages",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:45-47",
-        "lumeri_runtime/luc_workspace.py:271-280",
-        "lumeri_runtime/luc_workspace.py:491"
-      ]
+      "evidence": []
     },
     {
       "name": "document_bytes",
       "value": 2097152,
       "unit": "bytes of the assembled page",
-      "evidence": [
-        "lumeri_runtime/luc_workspace.py:83",
-        "lumeri_runtime/luc_workspace.py:523-525"
-      ]
+      "evidence": []
     },
     {
       "name": "alive_ms",
       "value": 3000,
       "unit": "milliseconds to answer init",
-      "evidence": [
-        "static/v3/luc-panel-host.js:49-51"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "declared-with-boundary",
       "text": "It declares selection.view and timeline.edit with a boundary of timeline_clip effects, placement and source range.",
-      "test": "tests/test_official_luc_properties_panel.py::test_the_workspace_contains_the_properties_panel_with_its_bridge_and_boundary"
+      "test": null
     },
     {
       "id": "one-patch-on-revision-read",
       "text": "A typed value is one timeline patch on the revision the Panel read.",
-      "test": "tests/test_official_luc_properties_panel.py::test_a_typed_value_is_one_timeline_patch_on_the_revision_read"
+      "test": null
     },
     {
       "id": "boundary-holds",
       "text": "The Runtime carries only its edits inside the boundary.",
-      "test": "tests/test_official_luc_properties_panel.py::test_the_runtime_carries_only_its_edits_inside_the_boundary"
+      "test": null
     },
     {
       "id": "alive-or-fail",
       "text": "A Panel that does not answer init within 3000 ms is removed and reported as E_LUC_PANEL_SILENT.",
-      "test": "tests/test_luc_panel_host_frontend.py::test_a_panel_that_never_answers_fails_silent_after_three_seconds"
+      "test": null
     },
     {
       "id": "role",
       "text": "The properties module of the Official workspace is this interface's role: another Luc's Panel fills it only while it keeps this interface, within its reach, and otherwise this Panel takes the module back.",
-      "test": "tests/test_luc_workspace_roles.py::test_a_panel_that_may_edit_past_the_role_gives_the_module_back"
+      "test": null
     }
   ],
   "failure": {
@@ -218,20 +188,15 @@
     ],
     "fallback": "official-panel",
     "evidence": [
-      "static/v3/v3.js:567-574",
-      "static/v3/v3.js:13916-13934",
-      "lumeri_runtime/luc_interactions.py:186-235",
-      "lumeri_runtime/worker.py:6384-6421",
-      "static/v3/v3.js:14192-14216"
+      "static/v3/v3.js:626-635",
+      "static/v3/v3.js:15358-15376",
+      "static/v3/v3.js:15721-15752"
     ],
     "notes": "A layered version that breaks gives way to the Official Panel as shipped, in the same place (luc.module_fell_back). When the Official Panel itself fails, the editor's built-in view of this module takes over (iface:editor.builtin-panels/v1). Breaks after the page is up (a later exception, a hung call) are not detected."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_official_luc_properties_panel.py",
-      "tests/test_luc_panel_host_frontend.py"
-    ]
+    "tests": []
   },
   "known_deviations": [],
   "open_questions": []

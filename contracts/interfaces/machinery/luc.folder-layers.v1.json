@@ -1,10 +1,10 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:luc.folder-layers/v1",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "area": "machinery",
   "title": "Local folder layer admission and ordering",
-  "summary": "Try folder Extensions in id order after selected activation-profile layers. Keep only those that preserve admitted authority and pass Host check-only load; leave each refused layer off without losing earlier accepted layers.",
+  "summary": "Try folder Extensions in parent-first id order (picking the lowest id whose parent is the Luc or already placed, including under) after selected activation-profile layers. Keep only those that preserve admitted authority and pass Host check-only load; leave each refused layer off (and unplaceable chained dependents as E_LUC_PARENT_REQUIRED) without losing earlier accepted layers or independent branches. A creator's layer on one of Lumeri's Lucs is read only with Lumeri's in-date layer review of its exact bytes beside it (Acrab, 2026-12-02); without one it is refused by name and the Luc loads as shipped.",
   "carrier": {
     "kind": "python",
     "seam": "lumeri_runtime.luc_local:layer_parent_reason, lay_on"
@@ -53,9 +53,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:373-393"
-      ],
+      "evidence": [],
       "notes": "No deadline. Codes are returned refusal metadata. Parents with any reviewed permission take no folder layer, because its receipt names original bytes."
     },
     {
@@ -118,6 +116,7 @@
         "description": "Tuple(resolved ResolvedLuc or None when no new layer accepted, laid metadata rows, held refusal rows)."
       },
       "errors": [
+        "E_LUC_LAYER_REVIEW_REQUIRED",
         "E_LUC_PLATFORM",
         "E_LUC_PROTOCOL_RESERVED",
         "E_LUC_PERMISSION_RESERVED",
@@ -125,6 +124,7 @@
         "E_LUC_REAUTH_REQUIRED",
         "E_LUC_NAMESPACE",
         "E_LUC_LOAD",
+        "E_LUC_PARENT_REQUIRED",
         "E_LUC_REBASE_REQUIRED",
         "E_LUC_LAYER_CONFLICT",
         "E_LUC_LAYER_INVALID",
@@ -132,16 +132,16 @@
         "E_LUC_INTERFACE_CAPABILITY",
         "E_LUC_INTERFACE_INPUT",
         "E_LUC_INTERFACE_OUTPUT",
-        "E_LUC_INTERFACE_EVENT"
+        "E_LUC_INTERFACE_EVENT",
+        "E_LUC_REVIEW_INVALID",
+        "E_LUC_REVIEW_EXPIRED",
+        "E_LUC_REVIEW_WITHDRAWN"
       ],
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:435-501",
-        "lumeri_runtime/luc_interface_gate.py:84-167"
-      ],
-      "notes": "No deadline. Pure resolution and check-only Host validation, not live registration. Repeating same inputs is natural. Folder layers sort by id after under; duplicate source_hash already under is marked laid without reappending. One bad layer is reported and the next is tried on prior accepted state. Refusal metadata can preserve other E_LUC codes from Host/Resolver; exact union is not yet closed."
+      "evidence": [],
+      "notes": "No deadline. Pure resolution and check-only Host validation, not live registration. Repeating same inputs is natural. Folder layers pick by lowest id whose parent is the Luc or already in placed_ids (starting from under); duplicate source_hash already under is marked laid without reappending. Unplaceable chained layers whose parent is missing/off/held are refused with E_LUC_PARENT_REQUIRED without affecting independent branches. Refusal metadata can preserve other E_LUC codes from Host/Resolver; exact union is not yet closed."
     }
   ],
   "events": [],
@@ -154,7 +154,7 @@
     },
     {
       "id": "failure-is-local",
-      "text": "A refused layer does not change the original, accepted predecessors or processing of later layers.",
+      "text": "A refused layer does not change the original, accepted predecessors, or independent branches; only chained layers that depend on a held parent are left off with E_LUC_PARENT_REQUIRED.",
       "test": null
     },
     {
@@ -165,12 +165,27 @@
     {
       "id": "interface-kept",
       "text": "A folder layer that would change what callers see of an Official Luc (its capabilities, their protocol, surface, names and schemas, a Panel's bridge events) or that its module's replaceability class does not allow is left off with an E_LUC_INTERFACE_* code, and the Luc loads without it.",
-      "test": "tests/test_luc_interface_gate.py::test_a_folder_layer_that_lets_a_panel_hear_more_is_left_off"
+      "test": null
     },
     {
       "id": "gate-order-platform-api-interface",
       "text": "Folder layer admission checks platform compatibility before Host API authority, and Host API authority before the interface gate.",
-      "test": "tests/test_luc_platform.py::test_folder_layer_gate_order_is_platform_then_host_api_then_interface"
+      "test": null
+    },
+    {
+      "id": "lumeri-luc-layer-reviewed",
+      "text": "A folder layer whose extends.luc asks Lumeri's review (luc_local.lumeri_layer_target: a class-2 Luc, or a Luc of Lumeri's no contract names; Acrab, 2026-12-05) is refused with E_LUC_LAYER_REVIEW_REQUIRED unless Lumeri's layer review of its exact bytes lies beside it; the receipt is kept in the Registry so the same bytes are checked on the profile path too.",
+      "test": null
+    },
+    {
+      "id": "class-one-layer-unreviewed",
+      "text": "A folder layer on a class-1 Luc of Lumeri's (open or sandboxed), or on the creator's own Luc, lies there with no review (Acrab, 2026-12-05).",
+      "test": null
+    },
+    {
+      "id": "gate-order-review-last",
+      "text": "Lumeri's review is asked last: a folder layer that the platform check, Host API authority or the interface gate would turn away is refused with that code, not E_LUC_LAYER_REVIEW_REQUIRED; the profile, config and luc install paths ask it after their structural checks too.",
+      "test": null
     }
   ],
   "failure": {
@@ -178,9 +193,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_local.py:373-501"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",
@@ -189,11 +202,8 @@
   },
   "known_deviations": [
     {
-      "text": "Folder order is sorted identity, while profile order is explicitly selected. Filenames choose package versions but do not choose layer application order.",
-      "evidence": [
-        "lumeri_runtime/luc_local.py:241-245",
-        "lumeri_runtime/luc_local.py:472-500"
-      ],
+      "text": "Folder order is parent-first sorted identity, while profile order is explicitly selected. Filenames choose package versions but do not choose layer application order.",
+      "evidence": [],
       "test": null
     }
   ],

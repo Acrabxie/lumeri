@@ -12,7 +12,7 @@
   "replaceability": {
     "class": "lumeri-only",
     "why": "Broker provider authority, quotas, cash ceilings and signed receipts belong to Lumeri's spending foundation.",
-    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: lumeri_runtime/model_broker.py:180-265"
+    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: model_broker.py (1.1 source)"
   },
   "reach": {
     "permissions": [],
@@ -56,10 +56,7 @@
       "deadline_ms": null,
       "idempotency": "idempotency_key",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/model_broker.py:180-239",
-        "lumeri_runtime/model_broker_store.py:99-148"
-      ],
+      "evidence": [],
       "notes": "No whole-operation deadline. Default provider transports use a 30-second socket timeout, not an aggregate deadline. Same key and same frozen binding return the durable result; changed intent/request/authority conflicts. Pre-I/O rejection is persisted as not_executed diagnostics; ambiguous post-I/O exceptions remain pending. Validation failures are ValueError, not invented codes."
     },
     {
@@ -88,10 +85,7 @@
       "deadline_ms": null,
       "idempotency": "idempotency_key",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/model_broker.py:241-265",
-        "lumeri_runtime/model_broker_store.py:90-97"
-      ],
+      "evidence": [],
       "notes": "No aggregate deadline. Missing intents read as pending with intent_not_found diagnostic. Subscription readback may query its authenticated bridge and settle the existing intent, but must never start another generation. Google pending stays pending. Provider failures cannot prove nonexecution."
     },
     {
@@ -148,9 +142,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/model_broker.py:267-284"
-      ],
+      "evidence": [],
       "notes": "No deadline. Reads enrolled local evidence only, with no provider I/O, credential resolution or reservation. Repeated reads may differ after authority or expiry changes."
     }
   ],
@@ -160,43 +152,36 @@
       "name": "max_wire_bytes",
       "value": 2097152,
       "unit": "JSON wire bytes",
-      "evidence": [
-        "lumeri_runtime/model_broker_contract.py:20"
-      ]
+      "evidence": []
     },
     {
       "name": "max_agent_request_bytes",
       "value": 262144,
       "unit": "canonical JSON bytes",
-      "evidence": [
-        "lumeri_runtime/model_broker_contract.py:192"
-      ]
+      "evidence": []
     },
     {
       "name": "max_agent_step_calls",
       "value": 16,
       "unit": "tool calls in one assistant message, executed serially by Runtime",
-      "evidence": [
-        "lumeri_runtime/model_broker_contract.py:194",
-        "lumeri_runtime/model_broker_contract.py:216-229"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "one-generation",
       "text": "Signed execute replay and fresh receipt verification do not regenerate an already settled call.",
-      "test": "tests/test_runtime_model_broker.py::test_signed_execute_replay_and_independent_receipt_readback"
+      "test": null
     },
     {
       "id": "ambiguous-stays-pending",
       "text": "A post-I/O crash reopens as pending and execute replay never regenerates it.",
-      "test": "tests/test_runtime_model_broker.py::test_pending_crash_reopens_without_regeneration"
+      "test": null
     },
     {
       "id": "readback-never-reposts",
       "text": "Subscription pending readback can settle through readback only, without another execution POST.",
-      "test": "tests/test_runtime_model_broker.py::test_subscription_pending_readback_never_reposts"
+      "test": null
     }
   ],
   "failure": {
@@ -204,27 +189,18 @@
       "the operation raises unexpectedly or returns an answer outside its declared schema"
     ],
     "fallback": "fail-closed",
-    "evidence": [
-      "lumeri_runtime/model_broker.py:180-265",
-      "lumeri_runtime/model_broker_store.py:90-148"
-    ],
+    "evidence": [],
     "notes": "Durable pending retains reservation. Only authenticated settlement or nonexecution evidence may settle or release. HTTP dispatch separately authorizes a local lease and signs a nonce-bound envelope; signatures and secret values are never exposed here."
   },
   "conformance": {
     "status": "partial",
-    "tests": [
-      "tests/test_runtime_model_broker.py::test_signed_execute_replay_and_independent_receipt_readback",
-      "tests/test_runtime_model_broker.py::test_pending_crash_reopens_without_regeneration",
-      "tests/test_runtime_model_broker.py::test_subscription_pending_readback_never_reposts"
-    ],
+    "tests": [],
     "notes": "Existing tests are evidence for the named invariants, not a replacement conformance runner. Only the area contract checker is run in this task."
   },
   "known_deviations": [
     {
       "text": "The JSON result schema describes fields; matching account/intent, conditional receipt absence, exact provider/idempotency/cost bindings and signature validity still require semantic validators.",
-      "evidence": [
-        "lumeri_runtime/model_broker_contract.py:374-399"
-      ],
+      "evidence": [],
       "test": null
     }
   ],

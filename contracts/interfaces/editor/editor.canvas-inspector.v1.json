@@ -15,7 +15,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "A replacement runs in a sandboxed Panel frame and reaches only the bridge calls and editable boundary declared for this role. When disabled or broken, the editor's built-in canvas inspector takes the properties module back.",
-    "decided": "lead review 2026-10-23 under charter rule 6 and W4 plan; docs/luc/self-luc-inventory.md:99"
+    "decided": "lead review 2026-10-23 under charter rule 6 and W4 plan"
   },
   "reach": {
     "permissions": [
@@ -80,9 +80,8 @@
       "idempotency": "natural",
       "status": "defined",
       "evidence": [
-        "lumeri_runtime/luc_workspace.py:726-760",
-        "static/v3/v3.js:13931-13933",
-        "static/v3/v3.js:14348-14353"
+        "static/v3/v3.js:15308-15310",
+        "static/v3/v3.js:15726-15731"
       ]
     },
     {
@@ -100,7 +99,7 @@
       "idempotency": "natural",
       "status": "defined",
       "evidence": [
-        "static/v3/v3.js:8980-9005"
+        "static/v3/v3.js:9962-9991"
       ]
     }
   ],
@@ -111,7 +110,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/project.changed"
       },
       "evidence": [
-        "static/v3/v3.js:606-618"
+        "static/v3/v3.js:662-674"
       ]
     },
     {
@@ -120,7 +119,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/selection.changed"
       },
       "evidence": [
-        "static/v3/v3.js:585-597"
+        "static/v3/v3.js:641-653"
       ]
     },
     {
@@ -129,7 +128,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/locale.changed"
       },
       "evidence": [
-        "static/v3/v3.js:15523-15532"
+        "static/v3/v3.js:17024-17033"
       ]
     },
     {
@@ -137,9 +136,7 @@
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/theme.changed"
       },
-      "evidence": [
-        "static/v3/luc-panel-host.js:183-213"
-      ]
+      "evidence": []
     },
     {
       "name": "panel.visibility",
@@ -147,7 +144,7 @@
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/panel.visibility"
       },
       "evidence": [
-        "static/v3/v3.js:580-584"
+        "static/v3/v3.js:636-640"
       ]
     },
     {
@@ -155,9 +152,7 @@
       "payload": {
         "$contract": "contracts/interfaces/editor/editor.panel-bridge.v1.json#/definitions/event_payloads/properties/panel.resized"
       },
-      "evidence": [
-        "static/v3/luc-panel-host.js:183-213"
-      ]
+      "evidence": []
     }
   ],
   "bounds": [],
@@ -165,7 +160,7 @@
     {
       "id": "priority-over-panel",
       "text": "With a canvas open and no clip selected, the properties module shows the canvas-inspector role Panel when active, or the built-in canvas inspector when disabled or broken.",
-      "test": "tests/test_editor_w4_panels.py::test_canvas_inspector_role_on_off_break"
+      "test": null
     }
   ],
   "failure": {
@@ -175,18 +170,12 @@
     ],
     "fallback": "builtin-view",
     "evidence": [
-      "lumeri_runtime/luc_workspace.py:726-760",
-      "lumeri_runtime/luc_interactions.py:340-368",
-      "static/v3/v3.js:8980-9005"
+      "static/v3/v3.js:9962-9991"
     ]
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_editor_w4_panels.py::test_canvas_inspector_role_on_off_break",
-      "tests/test_editor_w4_panels.py::test_canvas_inspector_role_disabled_returns_to_builtin",
-      "tests/test_editor_w4_panels.py::test_canvas_inspector_role_break_falls_back_with_notice"
-    ]
+    "tests": []
   },
   "known_deviations": [],
   "open_questions": []

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumeri.io/schemas/luc-cloud/publish-request-v1.schema.json",
+  "title": "Luc Cloud Upload Metadata v1",
+  "description": "Normalized metadata for POST /v1/luc/uploads; artifact bytes are sent as the request body using application/vnd.lumeri.luc.",
+  "type": "object",
+  "required": ["owner", "package_name", "visibility", "content_type"],
+  "properties": {
+    "owner": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+    "package_name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"},
+    "visibility": {"const": "private"},
+    "content_type": {"const": "application/vnd.lumeri.luc"}
+  },
+  "additionalProperties": false
+}

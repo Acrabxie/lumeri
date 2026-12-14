@@ -1,19 +1,19 @@
 {
   "format": "lumeri.interface/v1",
   "id": "iface:agent.request-window/v1",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "area": "agent",
   "title": "Fit complete recent context into the selected request",
-  "summary": "Measure the actual selected route request; drop older user-started context first, then replace older tool results with a let_go marker without touching the newest result or stored conversation. Refuse when no legal window fits.",
+  "summary": "Measure the actual selected route request; keep as many whole turns as fit once older tool results are replaced with a let_go marker, then give back the newest results that fit, without touching the newest message or the stored conversation. Refuse when no legal window fits.",
   "carrier": {
     "kind": "subprocess",
     "surface": "sandbox-json-lines",
     "notes": "Original: lumeri_runtime.model_ingress:_fitted_window. Replacement: a lumeri.agent.part/v1 capability with part \"request-window\", naming an executable file of its Luc, run by luc_sandbox; the Runtime writes one call line and reads one answer line per answer (luc_agent_parts)."
   },
   "replaceability": {
-    "class": "sandboxed",
-    "why": "A replacement is code. It runs only as a child process in the code sandbox of iface:agent.loop/v1 (its own executable, the system libraries and the page size; no file, socket, credential or environment), only from a Luc that holds agent.loop, which Lumeri's review of its exact bytes grants, and only on a machine with a sandbox (macOS today). It speaks lumeri.agent.part/v1 (docs/luc/agent-parts.md): one process per answer, one call line in, one answer line out.",
-    "decided": "Self-Luc spec v0.3 (2026-10-18); charter rule 6; today's code: lumeri_runtime/model_ingress.py:539-565; Acrab 2026-10-26: answered by reviewed programs in the code sandbox"
+    "class": "reviewed",
+    "why": "Agent core, class 2: a creator replaces it only whole, with a Luc Lumeri has reviewed byte for byte (the reviewed agent.replace, agent.policy or agent.loop permission); no layer lies on it. Replacement code runs only as a child process in the code sandbox, with no file, socket or credential, and only on a machine with a sandbox.",
+    "decided": "Acrab 2026-12-05: class 2 in the Luc classification, docs/luc/interfaces.md rule 6 (was sandboxed)"
   },
   "reach": {
     "permissions": [
@@ -54,11 +54,8 @@
       "deadline_ms": 10000,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/model_ingress.py:539-565",
-        "lumeri_runtime/luc_agent_parts.py:285-324"
-      ],
-      "notes": "A program answers for the Runtime's fitting. It may ask the Runtime whether a window fits, up to 32 times, as a host call {\"method\": \"fits\", \"args\": {\"window\": [...]}} answered with {\"fits\": bool}; request_for and fits stay the Runtime's. Its window is a suffix of the conversation starting at a user message, each message unchanged or, for a tool result that is not the newest message, replaced by the let_go result; it must fit. Refusing agent_request_too_large refuses the step. The stored conversation is never changed."
+      "evidence": [],
+      "notes": "A program answers for the Runtime's fitting. It may ask the Runtime whether a window fits, up to 32 times, as a host call {\"method\": \"fits\", \"args\": {\"window\": [...]}} answered with {\"fits\": bool}; request_for and fits stay the Runtime's. Its window is a suffix of the conversation starting at a user message, each message unchanged or, for a tool result that is not the newest message, replaced by the let_go result; it must fit. Refusing agent_request_too_large refuses the step. The stored conversation is never changed. 1.1.1 (Acrab 2026-11-26): the original lets go of older results across every turn it keeps before it drops a turn, and drops no turn that fits once those results are let go; what a program may answer is unchanged."
     }
   ],
   "events": [
@@ -110,9 +107,7 @@
         ],
         "additionalProperties": false
       },
-      "evidence": [
-        "lumeri_runtime/luc_agent_parts.py:464-479"
-      ],
+      "evidence": [],
       "notes": "Once per Session in a start: when the part's program broke (gate run), or when its Luc was left off for the part after three breaks (gate load). Codes: E_LUC_PART_START, E_LUC_PART_PROTOCOL, E_LUC_PART_ACTION, E_LUC_PART_RESULT, E_LUC_PART_LIMIT, E_LUC_PART_DEADLINE, E_LUC_PART_EXIT, E_LUC_PART_CHANGED."
     }
   ],
@@ -121,68 +116,64 @@
       "name": "credits_request_bytes",
       "value": 16384,
       "unit": "normalized signed request body bytes including system and declarations",
-      "evidence": [
-        "lumeri_runtime/accounts_client.py:173",
-        "lumeri_runtime/accounts_client.py:563-575"
-      ]
+      "evidence": []
     },
     {
       "name": "broker_request_bytes",
       "value": 262144,
       "unit": "canonical JSON bytes",
-      "evidence": [
-        "lumeri_runtime/model_broker_contract.py:192",
-        "lumeri_runtime/model_ingress.py:683-685"
-      ]
+      "evidence": []
     },
     {
       "name": "answer_deadline",
       "value": 10000,
       "unit": "ms per answer; host calls not counted",
-      "evidence": [
-        "lumeri_runtime/luc_sandbox.py:39"
-      ]
+      "evidence": []
     },
     {
       "name": "line_bytes",
       "value": 4194304,
       "unit": "bytes per JSON line, either way",
-      "evidence": [
-        "lumeri_runtime/luc_sandbox.py:36"
-      ]
+      "evidence": []
     },
     {
       "name": "refusal_message_chars",
       "value": 2000,
       "unit": "characters",
-      "evidence": [
-        "lumeri_runtime/luc_agent_parts.py:68"
-      ]
+      "evidence": []
     },
     {
       "name": "fits_calls",
       "value": 32,
       "unit": "windows measured per answer",
-      "evidence": [
-        "lumeri_runtime/luc_agent_parts.py:62"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "keep-call-result",
       "text": "Dropping old context never separates a tool result from the assistant call that requested it.",
-      "test": "tests/test_runtime_agent_step.py::test_a_tool_result_is_never_separated_from_its_call"
+      "test": null
     },
     {
       "id": "keep-newest-result",
       "text": "If fitting would require releasing the newest result, refuse agent_request_too_large.",
-      "test": "tests/test_runtime_agent_step.py::test_the_newest_result_is_never_let_go"
+      "test": null
     },
     {
       "id": "store-unchanged",
       "text": "Replacing older model-visible tool results with let_go leaves the original conversation untouched.",
-      "test": "tests/test_runtime_agent_step.py::test_one_long_run_of_steps_lets_go_of_its_oldest_results_not_the_turn"
+      "test": null
+    },
+    {
+      "id": "words-before-results",
+      "text": "The original drops an older turn only when letting go of every older tool result in the window is not enough; each turn it keeps keeps the creator's words and the model's replies as they were.",
+      "test": null
+    },
+    {
+      "id": "no-needless-let-go",
+      "text": "When the original drops turns, it gives back the newest results that fit in what is left: it lets go of no more results than the kept turns need.",
+      "test": null
     }
   ],
   "failure": {
@@ -193,23 +184,13 @@
       "more host calls than the bound, or the program ends before it answers"
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_agent_parts.py:136-188",
-      "lumeri_runtime/luc_agent_parts.py:399-450",
-      "lumeri_runtime/luc_interactions.py:139-150",
-      "lumeri_runtime/worker.py:8166-8174"
-    ],
+    "evidence": [],
     "notes": "The original answers the same call, and every call of the part for the rest of the start (luc_interactions.note_module_break); three breaks of the same bytes leave the Luc off for this part at later starts until reset (luc_breaker, luc_cli.py modules reset lumeri.agent.request-window)."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_luc_agent_parts.py",
-      "tests/test_runtime_agent_step.py::test_a_tool_result_is_never_separated_from_its_call",
-      "tests/test_runtime_agent_step.py::test_the_newest_result_is_never_let_go",
-      "tests/test_runtime_agent_step.py::test_one_long_run_of_steps_lets_go_of_its_oldest_results_not_the_turn"
-    ],
-    "notes": "tests/test_luc_agent_parts.py checks the Runtime's reading of each answer, runs a real Worker with programs that answer as Lumeri does (the same model requests and conversation), with one whose answer the model reads, and with one that breaks; the sandbox is tested with a fenced interpreter."
+    "tests": [],
+    "notes": "test_luc_agent_parts.py (1.1 source) checks the Runtime's reading of each answer, runs a real Worker with programs that answer as Lumeri does (the same model requests and conversation), with one whose answer the model reads, and with one that breaks; the sandbox is tested with a fenced interpreter."
   },
   "known_deviations": [],
   "open_questions": []

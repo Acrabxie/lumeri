@@ -42,9 +42,7 @@
       "deadline_ms": null,
       "idempotency": "natural",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:201-245"
-      ],
+      "evidence": [],
       "notes": "No deadline. native-ui-panel surface and canonical native descriptor must match. Requires interaction.mount/update, ui.mount, no optional APIs and editable none. Validation mismatches use ValueError."
     },
     {
@@ -79,9 +77,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "draft",
-      "evidence": [
-        "lumeri_runtime/native_skill_panel.py:260-266"
-      ],
+      "evidence": [],
       "notes": "No deadline. Delegates mount/destroy to the bound trusted lifecycle; its full result/error and retry semantics depend on the embedding and remain unverified."
     }
   ],
@@ -99,9 +95,7 @@
       "The operation rejects invalid input, integrity, authority or binding state as described by its operation."
     ],
     "fallback": "refuse",
-    "evidence": [
-      "lumeri_runtime/native_skill_panel.py:260-266"
-    ]
+    "evidence": []
   },
   "conformance": {
     "status": "partial",

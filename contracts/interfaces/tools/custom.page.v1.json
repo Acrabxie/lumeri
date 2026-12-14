@@ -14,7 +14,7 @@
   "replaceability": {
     "class": "sandboxed",
     "why": "Page lifecycle records and renderer/backend ports are trusted Runtime adapters. A creator's layer on the Official package may add a sandboxed program (luc_tool_program) that answers for the capability while keeping its pinned backend_ids, input/output schemas and authority.",
-    "decided": "Acrab, 2026-10-24; sandboxed program replacement wired via luc_tool_program (lumeri_runtime/luc_custom.py:507-582, lumeri_runtime/luc_interface_gate.py:35-44)"
+    "decided": "Acrab, 2026-10-24; sandboxed program replacement wired via luc_tool_program (luc_custom.py (1.1 source), luc_interface_gate.py (1.1 source))"
   },
   "reach": {
     "permissions": [
@@ -183,12 +183,7 @@
       "deadline_ms": null,
       "idempotency": "none",
       "status": "defined",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:405-447",
-        "lumeri_runtime/luc_custom.py:469-491",
-        "lumeri_runtime/luc_custom.py:555-674",
-        "lumeri_runtime/luc_custom.py:450-466"
-      ],
+      "evidence": [],
       "notes": "No timeout is enforced on synchronous lifecycle/renderer calls. create requires exactly operation/request_id/document and is deduplicated by capability, proven binding and request_id; different bytes conflict. load takes exactly operation/page_id. mount and unmount also require expected_revision; interact adds event. Later operations check scope, busy/state and revision. Retried unmount is natural only with the current revision. Interaction is not generally idempotent. Records and create replay mapping are in-memory and invalidated by restart. The data schema gives per-control field sets; number values must also lie between their bounds, select values must name an option, button actions must exist, identifiers must be unique and titles/labels must be trimmed nonempty strings."
     }
   ],
@@ -198,62 +193,49 @@
       "name": "agent_result_chars",
       "value": 6000,
       "unit": "characters before the model result is clipped; the cut notice is appended",
-      "evidence": [
-        "lumeri_runtime/agent_turn.py:43",
-        "lumeri_runtime/agent_turn.py:547-554"
-      ]
+      "evidence": []
     },
     {
       "name": "controls",
       "value": 32,
       "unit": "controls per page, minimum one",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:410-414"
-      ]
+      "evidence": []
     },
     {
       "name": "actions",
       "value": 16,
       "unit": "actions per page",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:413-414"
-      ]
+      "evidence": []
     },
     {
       "name": "page_records",
       "value": 256,
       "unit": "records across the adapter lifetime",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:598-599"
-      ]
+      "evidence": []
     },
     {
       "name": "session_page_records",
       "value": 64,
       "unit": "records per Session",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:598-599"
-      ]
+      "evidence": []
     },
     {
       "name": "json_depth",
       "value": 16,
       "unit": "nesting levels",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:56-74"
-      ]
+      "evidence": []
     }
   ],
   "invariants": [
     {
       "id": "plain-controls-only",
       "text": "The page declaration permits only bounded text, number, toggle, select and button controls; HTML and scripts are refused.",
-      "test": "tests/test_official_luc_custom.py::CustomTests::test_page_manifest_html_script_and_backend_escape_rejected"
+      "test": null
     },
     {
       "id": "explicit-unmount",
       "text": "The renderer explicitly acknowledges mount/update/unmount. Successful unmount is reflected in the lifecycle result.",
-      "test": "tests/test_official_luc_custom.py::CustomTests::test_page_create_load_mount_interact_unmount"
+      "test": null
     }
   ],
   "failure": {
@@ -263,38 +245,24 @@
       "An input, result or Host context fails validation."
     ],
     "fallback": "original",
-    "evidence": [
-      "lumeri_runtime/luc_custom.py:306-315",
-      "lumeri_runtime/luc_custom.py:567-582",
-      "lumeri_runtime/luc_tool_program.py:294-348"
-    ],
+    "evidence": [],
     "notes": "When a layer's program breaks, the adapter records the break in LucBreaker and falls back to the Official custom-page implementation for the rest of the start."
   },
   "conformance": {
     "status": "exists",
-    "tests": [
-      "tests/test_official_luc_custom.py",
-      "tests/test_luc_tool_program.py"
-    ],
+    "tests": [],
     "notes": "Verified across Official adapter tests and sandboxed program on/off/break replacement tests."
   },
   "known_deviations": [
     {
       "text": "Page records and create replay receipts are in-memory only. A restart invalidates page_id and cannot restore the page; after a renderer/backend LucError the operation returns status=error rather than automatically retrying the original.",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:513-517",
-        "lumeri_runtime/luc_custom.py:605-607",
-        "lumeri_runtime/luc_custom.py:668-672"
-      ],
-      "test": "tests/test_official_luc_custom.py::CustomTests::test_revoked_scope_and_restart_refuse_retained_page_state"
+      "evidence": [],
+      "test": null
     },
     {
       "text": "Host ports may be absent even after the capability loads. A page cannot mount until a trusted renderer/dispatcher is explicitly integrated.",
-      "evidence": [
-        "lumeri_runtime/luc_custom.py:322-329",
-        "lumeri_runtime/luc_custom.py:701-705"
-      ],
-      "test": "tests/test_official_luc_custom.py::CustomTests::test_unbound_actual_runtime_is_explicitly_blocked"
+      "evidence": [],
+      "test": null
     }
   ],
   "open_questions": [],

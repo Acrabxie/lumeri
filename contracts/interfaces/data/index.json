@@ -15,7 +15,7 @@
       "module": "lumeri.project.document",
       "inventory": "Sessions, projects, documents",
       "status": "luc",
-      "end_state": "official-only",
+      "end_state": "replaceable",
       "interfaces": [
         "iface:project.document/v1"
       ]
@@ -42,7 +42,7 @@
       "module": "lumeri.timeline.document",
       "inventory": "Timeline document",
       "status": "luc",
-      "end_state": "official-only",
+      "end_state": "replaceable",
       "interfaces": [
         "iface:timeline.document/v1"
       ]
@@ -296,14 +296,34 @@
       ]
     },
     {
-      "module": "lumeri.lf2.boundary",
+      "module": "lumeri.lumenframe",
       "inventory": "Composition and Lumen canvas",
       "status": "luc",
       "end_state": "official-only",
       "interfaces": [
-        "iface:lf2.boundary/v1"
+        "iface:lumenframe.core/v1"
       ],
-      "notes": "Boundary for the in-tree lumenframe composition model, catalog, and compiler; LF2 body awaits the LF2 owner."
+      "notes": "LumenFrame, which manages LF2: the in-tree lumenframe composition model, catalog and compiler, and LF2 composition planning in lumenframe_plan; until 2026-12-09 this was lumeri.lf2.boundary."
+    },
+    {
+      "module": "lumeri.lumenframe.bridge",
+      "inventory": "Composition and Lumen canvas",
+      "status": "luc",
+      "end_state": "official-only",
+      "interfaces": [
+        "iface:lumenframe.bridge/v1"
+      ],
+      "notes": "LumenFrame Bridge Host side: LF2 frames and their cache for LF renders and previews, and the editor's renderer carriers. Front-end parts are Official Panels."
+    },
+    {
+      "module": "lumeri.lumenframe2",
+      "inventory": "Composition and Lumen canvas",
+      "status": "luc",
+      "end_state": "official-only",
+      "interfaces": [
+        "iface:lumenframe2.point2d/v1",
+        "iface:lumenframe2.parameters/v1"
+      ]
     }
   ]
 }
