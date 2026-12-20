@@ -40,7 +40,7 @@
   </a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-1F2937?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python 3.12 或更新" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-1F2937?style=for-the-badge" alt="MIT 许可" />
+    <img src="https://img.shields.io/badge/license-MITNC--1.0-1F2937?style=for-the-badge" alt="MITNC-1.0 许可" />
   </a>
 </p>
 
@@ -51,7 +51,7 @@
 - **以项目为本** — 作品落在持久的项目和时间线里，而不是一段用完即弃的聊天回复。
 - **结构化** — 模型用明确的媒体工具做计划，以可审阅的时间线补丁落地，而不是吐出一段看不懂的编辑器宏。
 - **本地优先** — 项目、导入的素材、时间线和输出默认留在你的设备上。
-- **开放的地基** — 引擎、媒体工具、项目模型和本地工作区都在这里，MIT 许可。
+- **开放的地基** — 引擎、媒体工具、项目模型和本地工作区都在这里，按 [MITNC-1.0](LICENSE) 许可。
 
 ## 家族
 
@@ -266,4 +266,6 @@ python -m pytest tests/ -q
 
 ## 许可
 
-MIT。[`quanta/format/`](quanta/format/) 除外：`.qua` 格式规范和样片按 CC0 1.0 贡献给公有领域。
+[MITNC-1.0](LICENSE)（MIT + NO CLAUDE License）：除 Anthropic, PBC 及其关联公司外，所有人都享有 MIT 式的宽松授权。它属于“源码可用”许可，不是 OSI 认可的开源许可。SPDX 标识：`LicenseRef-MITNC-1.0`。
+
+[`quanta/format/`](quanta/format/) 除外：`.qua` 格式规范和样片按 CC0 1.0 贡献给公有领域。
