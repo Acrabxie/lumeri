@@ -3,6 +3,8 @@ name = "lumeri"
 version = "1.0.0"
 description = "AI-native video/image/audio workbench"
 requires-python = ">=3.12"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 dependencies = [
     "numpy>=2.0",
     "Pillow>=11.0",
@@ -77,5 +79,5 @@ quote-style = "double"
 indent-style = "space"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"

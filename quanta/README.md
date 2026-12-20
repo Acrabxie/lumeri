@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 > `.qua` format stays at version 4. What Quanta set out to do (content that plays
 > over time, waits for the viewer and branches) can now be done in plain HTML, so a
 > separate format no longer earns its place. The specification and samples stay
-> here under CC0, and the code stays here under MIT.
+> here under CC0, and the code stays here under the repository's license.
 
 Lumeri Quanta is the next-gen PPT: a presentation that plays, waits for the
 viewer, branches and remembers what they chose. A Quanta work is one `.qua` file.
@@ -29,6 +29,6 @@ Everything in [`format/`](format/) is dedicated to the public domain under
 and without attribution.
 
 Everything else in this repository, including Quanta's code, is under the
-repository's [MIT License](../LICENSE).
+repository's [MITNC-1.0 license](../LICENSE).
 
 Product page: [quanta.lumeri.io](https://quanta.lumeri.io/)
