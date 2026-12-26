@@ -1,9 +1,3 @@
-<p align="center">
-  <a href="https://lumeri.io/">
-    <img src="docs/assets/lumeri-working.gif" width="240" alt="Lumeri 工作动画" />
-  </a>
-</p>
-
 <h1 align="center">Lumeri</h1>
 
 <p align="center">
