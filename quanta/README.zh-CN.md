@@ -23,6 +23,6 @@ Quanta 作品就是一个 `.qua` 文件。
 [`format/`](format/) 里的一切都按 [CC0 1.0](format/LICENSE) 贡献给公有领域：可以用在任何产品里、
 配任何许可，不用问，也不用署名。
 
-仓库里其他所有内容，包括 Quanta 的代码，都按仓库的 [MITNC-1.0 许可](../LICENSE)。
+Quanta 实现代码的许可及适用范围见仓库的 [LICENSE](../LICENSE) 和 [NOTICE](../NOTICE)。
 
 产品页：[quanta.lumeri.io](https://quanta.lumeri.io/)

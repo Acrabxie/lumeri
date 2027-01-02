@@ -28,7 +28,7 @@ Everything in [`format/`](format/) is dedicated to the public domain under
 [CC0 1.0](format/LICENSE). Use it in any product, under any license, without asking
 and without attribution.
 
-Everything else in this repository, including Quanta's code, is under the
-repository's [MITNC-1.0 license](../LICENSE).
+For Quanta implementation code, see the repository [license](../LICENSE)
+and [scope notice](../NOTICE).
 
 Product page: [quanta.lumeri.io](https://quanta.lumeri.io/)
