@@ -40,7 +40,7 @@
   </a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-1F2937?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python 3.12 or newer" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/license-MITNC--1.0-1F2937?style=for-the-badge" alt="MITNC-1.0 license" />
+    <img src="https://img.shields.io/badge/license-Apache--2.0-1F2937?style=for-the-badge" alt="Apache-2.0 license" />
   </a>
 </p>
 
@@ -59,7 +59,7 @@ not where it ends.
 - **Local first** — projects, imported media, timelines and output stay on your
   device by default.
 - **Open foundation** — the engine, media tools, project model and local
-  workspace are here under the [MITNC-1.0 license](LICENSE).
+  workspace are here under the [Apache-2.0 license](LICENSE).
 
 ## The family
 
@@ -323,9 +323,10 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## License
 
-[MITNC-1.0](LICENSE) (the MIT + NO CLAUDE License): MIT-style terms for everyone
-except Anthropic, PBC and its affiliates. It is a source-available license, not an
-OSI-approved open source one. SPDX identifier: `LicenseRef-MITNC-1.0`.
+The project's own source code authorized for this release is licensed under
+[Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and scope.
+Logos, fonts, trademarks and brand artwork are excluded from this grant.
+Their existing terms and all third-party rights and notices remain unchanged.
 
-The exception is [`quanta/format/`](quanta/format/): the `.qua` format specification
+Separately, [`quanta/format/`](quanta/format/): the `.qua` format specification
 and its samples are dedicated to the public domain under CC0 1.0.

@@ -563,7 +563,7 @@ section 3.8.
 
 ## 6. Implementations
 
-Lumeri's reader, players and checker will be published in this repository under the
-repository's MITNC-1.0 license. The LumenFrame renderer used by the canvas profile is
+For the licensing of Lumeri's implementation, see [LICENSE](../../LICENSE)
+and [NOTICE](../../NOTICE). The LumenFrame renderer used by the canvas profile is
 already here, in [`lumenframe/`](../../lumenframe/). If this document and Lumeri's
 players disagree, please open an issue.
