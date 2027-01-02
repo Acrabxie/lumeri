@@ -3,8 +3,8 @@ name = "lumeri"
 version = "1.0.0"
 description = "AI-native video/image/audio workbench"
 requires-python = ">=3.12"
-license = "LicenseRef-MITNC-1.0"
-license-files = ["LICENSE"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 dependencies = [
     "numpy>=2.0",
     "Pillow>=11.0",
